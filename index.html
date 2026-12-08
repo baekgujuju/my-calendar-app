@@ -253,7 +253,7 @@ function render(){
   const basics=[HOL[key],HOL_FIXED[key.slice(5)],TERMS[key.slice(5)],FEST[key]].filter((v,i,a)=>v&&a.indexOf(v)===i);
   basics.forEach(nm=>{if(!evs.some(e=>e.t===nm))h+='<div class="chip hol">'+nm+'</div>'});
   evs.slice(0,2).forEach(e=>{const c=COLORS[e.c||0];
-   h+='<div class="chip" style="background:'+(e.hl||c[0])+(e.author==='muse'?';opacity:.45;filter:saturate(.35)':'')+'">'+e.t+'</div>'});
+   h+='<div class="chip" style="background:'+(e.hl||c[0])+(e.author==='muse'?';opacity:.62;filter:saturate(.18) brightness(1.15)':'')+'">'+e.t+'</div>'});
   const ems=evs.map(e=>e.s).filter(x=>x&&x!=='⭐');if(ems.length)h+='<div class="emojis">'+ems.slice(0,2).map(x=>stk(x)).join('')+'</div>';
   if(evs.length)h+='<div class="dots">'+evs.slice(0,4).map(e=>'<i style="background:'+COLORS[e.c||0][0]+'"></i>').join('')+'</div>';
   if(evs.length>2)h+='<div class="more">+'+(evs.length-2)+'</div>';
