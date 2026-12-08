@@ -377,8 +377,22 @@ function setView(list){document.body.classList.toggle('agenda',list);
  if(list){const upcoming=events.filter(e=>e.d>=fmt(today)).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,60);
  document.getElementById('agenda').innerHTML=upcoming.map(e=>'<div class="ev"><div class="tm">'+e.d.slice(5)+'</div><div class="bar" style="background:'+COLORS[e.c||0][0]+'"></div><div><b>'+e.t+'</b><div class="m">'+(e.time||'종일')+'</div></div></div>').join('')||'<div class="empty">예정된 일정이 없습니다.</div>'}
  toggleDrawer(false)}
-function goToday(){cur=new Date(today.getFullYear(),today.getMonth(),1);sel=fmt(today);render();requestAnimationFrame(()=>{const g=document.getElementById('grid');g.scrollTop=g.clientHeight})}
+function goToday(){cur=new Date(today.getFullYear(),today.getMonth(),1);sel=fmt(today);
+(function(){const list=document.getElementById('list');let startY=null;
+list.addEventListener('touchstart',e=>{startY=e.touches[0].clientY},{passive:true});
+list.addEventListener('touchmove',e=>{if(startY===null)return;const dy=e.touches[0].clientY-startY;
+ if(dy>0&&list.scrollTop<=0)list.style.transform='translateY('+dy+'px)'},{passive:true});
+list.addEventListener('touchend',e=>{if(startY===null)return;const dy=e.changedTouches[0].clientY-startY;
+ list.style.transform='';if(dy>70)list.classList.remove('open');startY=null})})();
+render();requestAnimationFrame(()=>{const g=document.getElementById('grid');g.scrollTop=g.clientHeight})}
 setInterval(()=>{const ym=document.getElementById('ym').textContent;document.getElementById('todayPill').style.display=ym.startsWith(today.getFullYear()+'. '+(today.getMonth()+1)+'.')?'none':'block'},400);
+
+(function(){const list=document.getElementById('list');let startY=null;
+list.addEventListener('touchstart',e=>{startY=e.touches[0].clientY},{passive:true});
+list.addEventListener('touchmove',e=>{if(startY===null)return;const dy=e.touches[0].clientY-startY;
+ if(dy>0&&list.scrollTop<=0)list.style.transform='translateY('+dy+'px)'},{passive:true});
+list.addEventListener('touchend',e=>{if(startY===null)return;const dy=e.changedTouches[0].clientY-startY;
+ list.style.transform='';if(dy>70)list.classList.remove('open');startY=null})})();
 render();requestAnimationFrame(()=>{const g=document.getElementById('grid');g.scrollTop=g.clientHeight});
 </script>
 <div class="picker" id="picker"><div class="cols">
