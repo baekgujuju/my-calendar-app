@@ -321,11 +321,11 @@ function markWheel(el){const i=Math.round(el.scrollTop/36);
   d.style.transform='scale('+(dist===0?1.12:dist===1?.95:.85)+') rotateX('+(dist*18)+'deg)'});
  if(el.__last!==i){el.__last=i;if(navigator.vibrate)navigator.vibrate(6)}}
 function wheelVal(el){const i=Math.round(el.scrollTop/36);return el.querySelectorAll('div[data-v]')[i].dataset.v}
-function openPicker(){fillWheel(wY,Array.from({length:101},(_,i)=>(1976+i)+'년'),cur.getFullYear()+'년');
+function openPicker(){document.getElementById('picker').classList.add('open');fillWheel(wY,Array.from({length:101},(_,i)=>(1976+i)+'년'),cur.getFullYear()+'년');
  fillWheel(wM,Array.from({length:12},(_,i)=>(i+1)+'월'),(cur.getMonth()+1)+'월');
  fillWheel(wD,Array.from({length:31},(_,i)=>(i+1)+'일'),parseInt(sel.slice(8))+'일');
  [wY,wM,wD].forEach(el=>el.onscroll=()=>markWheel(el));
- document.getElementById('picker').classList.add('open')}
+ requestAnimationFrame(()=>{wY.scrollTop=(cur.getFullYear()-1976)*36;wM.scrollTop=cur.getMonth()*36;wD.scrollTop=(parseInt(sel.slice(8))-1)*36;[wY,wM,wD].forEach(markWheel)})}
 function closePicker(){document.getElementById('picker').classList.remove('open')}
 function applyPicker(){const y=parseInt(wheelVal(wY)),m=parseInt(wheelVal(wM)),d=parseInt(wheelVal(wD));
  cur=new Date(y,m-1,1);sel=fmt(new Date(y,m-1,d));closePicker();render()}
