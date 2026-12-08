@@ -164,7 +164,7 @@ body.dark .picker .cols::before{border-color:#444;background:rgba(255,255,255,.0
 #agenda{display:none;padding:10px 18px 90px}body.agenda #agenda{display:block}body.agenda #grid{display:none}
 #todayPill{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:18;border:0;background:rgba(40,42,46,.88);color:#fff;font-size:16px;font-weight:700;padding:11px 22px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.25);cursor:pointer;display:none}
 #list{height:46vh;max-height:46vh}
-.chip{filter:saturate(.38) brightness(1.14);color:#2b2f36!important;font-weight:600}
+.chip{color:#2b2f36!important;font-weight:600}
 </style><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나만의 캘린더">
@@ -254,7 +254,7 @@ function render(){
   const basics=[HOL[key],HOL_FIXED[key.slice(5)],TERMS[key.slice(5)],FEST[key]].filter((v,i,a)=>v&&a.indexOf(v)===i);
   basics.forEach(nm=>{if(!evs.some(e=>e.t===nm))h+='<div class="chip hol">'+nm+'</div>'});
   evs.slice(0,2).forEach(e=>{const c=COLORS[e.c||0];
-   h+='<div class="chip" style="background:'+(e.hl||c[0])+(e.author==='muse'?';opacity:.62;filter:saturate(.18) brightness(1.15)':'')+'">'+e.t+'</div>'});
+   h+='<div class="chip" style="background:'+(e.hl||c[1])+(e.author==='muse'?';opacity:.62;filter:saturate(.18) brightness(1.15)':'')+'">'+e.t+'</div>'});
   const ems=evs.map(e=>e.s).filter(x=>x&&x!=='⭐');if(ems.length)h+='<div class="emojis">'+ems.slice(0,2).map(x=>stk(x)).join('')+'</div>';
   if(evs.length)h+='<div class="dots">'+evs.slice(0,4).map(e=>'<i style="background:'+COLORS[e.c||0][0]+'"></i>').join('')+'</div>';
   if(evs.length>2)h+='<div class="more">+'+(evs.length-2)+'</div>';
