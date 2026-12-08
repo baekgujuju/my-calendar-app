@@ -252,11 +252,11 @@ function render(){
   h+='<div class="lunar">'+(LUNAR[key]||'')+'</div>';
   const basics=[HOL[key],HOL_FIXED[key.slice(5)],TERMS[key.slice(5)],FEST[key]].filter((v,i,a)=>v&&a.indexOf(v)===i);
   basics.forEach(nm=>{if(!evs.some(e=>e.t===nm))h+='<div class="chip hol">'+nm+'</div>'});
-  evs.slice(0,basics.length?2:3).forEach(e=>{const c=COLORS[e.c||0];
+  evs.slice(0,2).forEach(e=>{const c=COLORS[e.c||0];
    h+='<div class="chip" style="background:'+(e.hl||c[0])+'">'+e.t+'</div>'});
-  const ems=evs.map(e=>e.s).filter(x=>x&&x!=='⭐');if(ems.length)h+='<div class="emojis">'+ems.slice(0,3).map(x=>stk(x)).join('')+'</div>';
+  const ems=evs.map(e=>e.s).filter(x=>x&&x!=='⭐');if(ems.length)h+='<div class="emojis">'+ems.slice(0,2).map(x=>stk(x)).join('')+'</div>';
   if(evs.length)h+='<div class="dots">'+evs.slice(0,4).map(e=>'<i style="background:'+COLORS[e.c||0][0]+'"></i>').join('')+'</div>';
-  if(evs.length>3)h+='<div class="more">+'+(evs.length-3)+'</div>';
+  if(evs.length>2)h+='<div class="more">+'+(evs.length-2)+'</div>';
   h+='</div>'}h+='</div></div>'}
  document.getElementById('grid').innerHTML=h;observeMonths();
  const sd=new Date(sel+'T00:00:00'),dow='일월화수목금토'[sd.getDay()];
