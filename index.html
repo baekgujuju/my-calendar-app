@@ -153,13 +153,22 @@ html{scroll-snap-type:y mandatory}
 .picker .cols{position:relative}
 .picker .cols::before{content:'';position:absolute;left:0;right:0;top:72px;height:36px;border-top:1px solid #ddd;border-bottom:1px solid #ddd;background:rgba(0,0,0,.04);border-radius:8px;pointer-events:none}
 body.dark .picker .cols::before{border-color:#444;background:rgba(255,255,255,.06)}
+
+#drawer{position:fixed;left:0;top:0;bottom:0;width:min(78vw,300px);background:#fff;z-index:35;transform:translateX(-105%);transition:transform .25s;padding:22px;box-shadow:12px 0 40px rgba(0,0,0,.18)}
+#drawer.open{transform:none}body.dark #drawer{background:#1c1c1e;color:#eee}
+#drawer h3{margin:18px 0 8px;font-size:13px;color:#999}
+#drawer label{display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-size:16px}
+#drawer .seg{display:flex;gap:8px}#drawer .seg button{flex:1;padding:11px;border-radius:12px;border:1px solid #ddd;background:transparent;color:inherit;font-weight:700}
+#drawer .seg button.on{background:#111;color:#fff}
+#scrim2{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:34;display:none}#scrim2.open{display:block}
+#agenda{display:none;padding:10px 18px 90px}body.agenda #agenda{display:block}body.agenda #grid{display:none}
 </style><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나만의 캘린더">
 <link rel="manifest" href="manifest.json">
 </head><body><div class="wrap">
 <section class="glass">
-<div class="hd"><button class="icbtn" onclick="alert('캘린더 목록: 가족·아들 / 병원 업무 / 투자 / 개인')">☰</button>
+<div class="hd"><button class="icbtn" onclick="toggleDrawer(true)">☰</button>
 <button class="nav" onclick="move(-1)">‹</button><div class="ym" id="ym" onclick="openPicker()" style="cursor:pointer"></div><button class="nav" onclick="move(1)">›</button>
 <div class="sp"></div><button class="icbtn" onclick="openSearch()">⌕</button></div>
 <div class="quick"><input id="quick" placeholder="✦ 내일 오후 3시 병원 회의"><button onclick="quickAdd()">추가</button></div>
@@ -220,7 +229,7 @@ let events;try{events=JSON.parse(localStorage.getItem('mycal-v32'))||seed}catch(
 const today=new Date();let cur=new Date(today.getFullYear(),today.getMonth(),1),sel=fmt(today),editId=null,pickColor=0,pickStk='';
 function fmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function persist(){try{localStorage.setItem('mycal-v32',JSON.stringify(events))}catch(e){}}
-function evOn(key){return events.filter(e=>{const end=e.end||e.d;
+function evOn(key){const fm=document.getElementById('fMuse'),fp=document.getElementById('fPickle');return events.filter(e=>{const a=e.author||'me';if(a==='muse'&&!(fm&&fm.checked))return false;if(a==='pickle'&&!(fp&&fp.checked))return false;const end=e.end||e.d;
  if(key>=e.d&&key<=end)return true;
  if(e.repeat==='daily')return key>=e.d;
  if(e.repeat==='weekly')return new Date(key)>=new Date(e.d)&&new Date(key).getDay()===new Date(e.d).getDay();
@@ -354,11 +363,19 @@ async function ghSave(){const t=ghToken();if(!t)return;
  const body={message:'일정 수정',content:btoa(unescape(encodeURIComponent(JSON.stringify(events,null,1))))};
  if(ghSha)body.sha=ghSha;
  const r=await fetch('https://api.github.com/repos/'+GH_REPO+'/contents/events.json',{method:'PUT',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},body:JSON.stringify(body)});
- if(r.ok){const d=await r.json();ghSha=d.content.sha;document.getElementById('syncBtn').textContent='☁️ 저장됨'}
+ if(r.ok){const d=await r.json();ghSha=d.content.sha;document.getElementById('syncBtn').textContent='☁️ 저장됨';localStorage.setItem('last-save',new Date().toLocaleString('ko-KR'))}
  else if(r.status===409){await ghLoad()}}
 function setupSync(){const t=prompt('GitHub 토큰을 붙여넣으세요 (이 기기에만 저장됩니다)');if(t){localStorage.setItem('gh-token',t.trim());ghLoad()}}
 const _persist=persist;persist=function(){_persist();clearTimeout(ghTimer);ghTimer=setTimeout(ghSave,800)};
 ghLoad();
+
+function toggleDrawer(o){document.getElementById('drawer').classList.toggle('open',o);document.getElementById('scrim2').classList.toggle('open',o);
+ document.getElementById('syncInfo').innerHTML=document.getElementById('syncBtn').textContent+'<br>마지막 저장: '+(localStorage.getItem('last-save')||'아직 없음')}
+function setView(list){document.body.classList.toggle('agenda',list);
+ document.getElementById('vMonth').classList.toggle('on',!list);document.getElementById('vList').classList.toggle('on',list);
+ if(list){const upcoming=events.filter(e=>e.d>=fmt(today)).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,60);
+ document.getElementById('agenda').innerHTML=upcoming.map(e=>'<div class="ev"><div class="tm">'+e.d.slice(5)+'</div><div class="bar" style="background:'+COLORS[e.c||0][0]+'"></div><div><b>'+e.t+'</b><div class="m">'+(e.time||'종일')+'</div></div></div>').join('')||'<div class="empty">예정된 일정이 없습니다.</div>'}
+ toggleDrawer(false)}
 render();requestAnimationFrame(()=>{const g=document.getElementById('grid');g.scrollTop=g.clientHeight});
 </script>
 <div class="picker" id="picker"><div class="cols">
@@ -366,4 +383,15 @@ render();requestAnimationFrame(()=>{const g=document.getElementById('grid');g.sc
 <div class="btns"><button onclick="closePicker()">취소</button><button style="background:#111;color:#fff" onclick="applyPicker()">확인</button></div></div>
 <div id="monthPill"></div>
 <button id="syncBtn" onclick="setupSync()">☁️ 연동</button>
+
+<div id="scrim2" onclick="toggleDrawer(false)"></div>
+<aside id="drawer"><div style="font-size:20px;font-weight:800">나만의 캘린더</div>
+<h3>작성자</h3>
+<label>뮤즈 작성 <input type="checkbox" id="fMuse" onchange="render()"></label>
+<label>피클 작성 <input type="checkbox" id="fPickle" onchange="render()"></label>
+<div style="font-size:12px;color:#999">둘 다 끄면 내가 기록한 것만 보입니다.</div>
+<h3>보기</h3><div class="seg"><button id="vMonth" class="on" onclick="setView(false)">월간</button><button id="vList" onclick="setView(true)">목록</button></div>
+<h3>연동</h3><div id="syncInfo" style="font-size:14px;line-height:1.7">확인 중</div>
+</aside>
+<div id="agenda"></div>
 </body></html>
