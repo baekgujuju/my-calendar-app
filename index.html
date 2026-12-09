@@ -670,7 +670,7 @@ let events;try{events=JSON.parse(localStorage.getItem('mycal-v32'))||seed}catch(
 window.__attachQueue=[];
 function stripFileData(list){let n=0;for(const e of list||[]){if(e&&typeof e.fileData==='string'&&e.fileData){if(!e.fileId)e.fileId='att-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);window.__attachQueue.push({id:e.fileId,name:e.file||'',type:e.fileType||'',dataUrl:e.fileData,created:Date.now()});delete e.fileData;n++}}return n}
 function cleanupStorage(){try{localStorage.removeItem('mycal-notified')}catch(e){}
- try{const rm=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mycal-')&&!['mycal-favs','mycal-dirty','mycal-theme','mycal-filter','mycal-birth','mycal-weather','mycal-weather-fx'].includes(k))rm.push(k)}rm.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}catch(e){}}
+ try{const rm=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mycal-')&&!['mycal-favs','mycal-dirty','mycal-theme','mycal-filter','mycal-birth','mycal-weather-v2','mycal-weather-fx'].includes(k))rm.push(k)}rm.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}catch(e){}}
 stripFileData(events);
 /* v23: events 본체는 IndexedDB('kv' 스토어)에 저장한다. localStorage에는 토큰·설정만 남긴다.
    구버전 localStorage 일정은 메모리로 읽은 뒤, IndexedDB 이전이 끝나면 키를 지워 용량을 비운다. */
@@ -1561,27 +1561,36 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
     seed();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);}
   function stopFx(){cancelAnimationFrame(raf);ctx.clearRect(0,0,W,H);
     cv.style.display='none';delete document.body.dataset.weather;}
-  function kindOf(c){c=+c;
-    if([71,73,75,77,85,86].indexOf(c)>=0)return 'snow';
+  function kindOf(c,cur){c=+c;cur=cur||{};
+    var snowCode=[71,73,75,77,85,86].indexOf(c)>=0;
+    /* 눈 코드라도 기온이 높고 실제 적설이 0이면 비/흐림으로 교정 (오표시 방지) */
+    if(snowCode){
+      var t=cur.temperature_2m,sf=cur.snowfall,rn=cur.rain;
+      if(t!=null&&t>3&&!(sf>0))return rn>0?'rain':'cloudy';
+      return 'snow';}
     if((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95)return 'rain';
     if(c===0||c===1)return 'clear';
     return 'cloudy';}
   function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
   function fetchWx(lat,lon){
-    var cache=null;try{cache=JSON.parse(localStorage.getItem('mycal-weather'))}catch(e){}
-    if(cache&&cache.kind)apply(cache.kind,cache.isDay);
-    if(cache&&cache.date===today()&&Date.now()-cache.ts<3600000&&
-       Math.abs((cache.lat||0)-lat)<.05&&Math.abs((cache.lon||0)-lon)<.05)return;
+    var cache=null;try{cache=JSON.parse(localStorage.getItem('mycal-weather-v2'))}catch(e){}
+    /* 캐시는 같은 날 15분 이내일 때만 초기 표시에 사용. 오래된 눈 캐시가 남지 않게 함 */
+    var fresh=cache&&cache.date===today()&&Date.now()-cache.ts<900000&&
+       Math.abs((cache.lat||0)-lat)<.05&&Math.abs((cache.lon||0)-lon)<.05;
+    if(fresh&&cache.kind)apply(cache.kind,cache.isDay);
+    if(fresh)return;
     fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+
-      '&current=weather_code,is_day&daily=weather_code&timezone=auto')
+      '&current=weather_code,is_day,temperature_2m,precipitation,rain,snowfall&timezone=auto')
       .then(function(r){return r.json()}).then(function(j){
-        var code=(j.current&&j.current.weather_code!=null)?j.current.weather_code:
-          (j.daily&&j.daily.weather_code?j.daily.weather_code[0]:3);
-        var day=j.current?j.current.is_day:1,k=kindOf(code);
-        apply(k,day);
-        try{localStorage.setItem('mycal-weather',JSON.stringify(
+        var cur=j.current||{};
+        /* 현재 코드만 사용. 일별 코드는 하루 대표값이라 눈 오는 날로 오표시될 수 있어 쓰지 않음 */
+        var code=cur.weather_code!=null?cur.weather_code:3;
+        var day=cur.is_day!=null?cur.is_day:1,k=kindOf(code,cur);
+        apply(k,day);document.body.dataset.weatherCode=String(code);
+        try{localStorage.setItem('mycal-weather-v2',JSON.stringify(
           {date:today(),ts:Date.now(),code:code,kind:k,isDay:day,lat:lat,lon:lon}))}catch(e){}
-      }).catch(function(){if(!kind)apply('cloudy',1);});
+        try{localStorage.removeItem('mycal-weather')}catch(e){}
+      }).catch(function(){if(!kind)apply(fresh?cache.kind:'cloudy',fresh?cache.isDay:1);});
   }
   function load(){
     if(!enabled()){stopFx();return;}
@@ -1589,7 +1598,7 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
       navigator.geolocation.getCurrentPosition(
         function(pos){fetchWx(+pos.coords.latitude.toFixed(2),+pos.coords.longitude.toFixed(2));},
         function(){fetchWx(FALLBACK.lat,FALLBACK.lon);},
-        {timeout:6000,maximumAge:3600000});
+        {timeout:6000,maximumAge:900000});
     }else fetchWx(FALLBACK.lat,FALLBACK.lon);
   }
   window.setWeatherFx=function(on){
@@ -1600,7 +1609,7 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
   var chk=document.getElementById('wxFxChk');if(chk)chk.checked=enabled();
   addEventListener('resize',resize);resize();
   if(enabled())load();else stopFx();
-  setInterval(load,3600000);
+  setInterval(load,900000);
   document.addEventListener('visibilitychange',function(){
     if(!document.hidden&&enabled()){load();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);}});
   window.__weatherFx={apply:apply,kindOf:kindOf,load:load,
