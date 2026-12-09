@@ -1376,7 +1376,7 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
    Open-Meteo 무료 API의 현재 날씨 코드(WMO)로 맑음/흐림/비/눈 판정.
    빗방울 유리효과는 Heartfelt/Codrops RainEffect 계열의 림라이트+스펙큘러
    하이라이트+굴절 느낌을 캔버스 그라데이션으로 경량 재현(외부 의존 없음).
-   해는 우상단 구석 1/4(반지름 29.5px, 시안 v3), 비는 시안 v3의 60%(16개). */
+   해는 우상단 구석 1/4(반지름 29.5px, 시안 v3), 다크모드에서는 밝기 20% 다운, 비는 시안 v3의 60%(16개). */
 (function(){
   var cv=document.getElementById('weatherFx'); if(!cv) return;
   var ctx=cv.getContext('2d'), W=0,H=0,DPR=1,parts=[],kind='',isDay=1,raf=0;
@@ -1442,13 +1442,14 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
     if(kind==='clear'){
       var sx=W,sy=0,sr=29.5; /* 우상단 구석 1/4만 */
       if(!isDay){sx=W*.86;sy=H*.045;sr=13;}
+      var sunDim=(dark&&isDay)?.8:1; /* 다크모드에서는 해 밝기 20% 다운 */
       var g=ctx.createRadialGradient(sx,sy,0,sx,sy,Math.max(W,H)*.78);
-      g.addColorStop(0,isDay?'rgba(253,224,71,.55)':'rgba(191,219,254,.28)');
-      g.addColorStop(.35,isDay?'rgba(125,211,252,.18)':'rgba(96,165,250,.10)');
+      g.addColorStop(0,isDay?'rgba(253,224,71,'+(.55*sunDim)+')':'rgba(191,219,254,.28)');
+      g.addColorStop(.35,isDay?'rgba(125,211,252,'+(.18*sunDim)+')':'rgba(96,165,250,.10)');
       g.addColorStop(1,'rgba(125,211,252,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
       if(isDay){var sg=ctx.createRadialGradient(sx,sy,sr*.15,sx,sy,sr);
-        sg.addColorStop(0,'rgba(254,249,195,.98)');sg.addColorStop(.55,'rgba(253,224,71,.92)');
-        sg.addColorStop(.86,'rgba(251,191,36,.55)');sg.addColorStop(1,'rgba(251,191,36,0)');
+        sg.addColorStop(0,'rgba(254,249,195,'+(.98*sunDim)+')');sg.addColorStop(.55,'rgba(253,224,71,'+(.92*sunDim)+')');
+        sg.addColorStop(.86,'rgba(251,191,36,'+(.55*sunDim)+')');sg.addColorStop(1,'rgba(251,191,36,0)');
         ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sx,sy,sr,0,6.29);ctx.fill();}
       else{ctx.beginPath();ctx.arc(sx,sy,sr,0,6.29);
         ctx.fillStyle='rgba(226,232,240,.85)';ctx.fill();}
