@@ -745,12 +745,12 @@ function updateBirthInfo(){const el=document.getElementById('birthInfo');if(!el)
  const mode=!b?'ceo':(b.preset==='wife'?'wife':'custom');
  const btns={ceo:'birthCeoBtn',wife:'birthWifeBtn',custom:'birthApplyBtn'};
  Object.keys(btns).forEach(k=>{const x=document.getElementById(btns[k]);if(x)x.classList.toggle('on',k===mode)});
- if(!bp){el.className='default';el.textContent='';return}
+ if(!bp){el.className='';el.innerHTML='대표님 사주 기준<br>일간 <b>정(화)</b> · 일주 정미 · 용신 목<br>운수는 이 일간 기준 십신으로 계산합니다.';return}
  el.className='';
  if(b&&b.preset==='wife'){el.innerHTML='사모님 사주 기준 · 신미생 음력 8월 17일 진시 (양력 1991-09-24)<br>일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.';return}
  el.innerHTML='일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.'}
 function applyWifeBirth(){try{localStorage.setItem('mycal-birth',JSON.stringify({date:'1991-09-24',time:'08:00',preset:'wife'}))}catch(e){}
- document.getElementById('birthDate').value='1991-09-24';document.getElementById('birthTime').value='08:00';
+ document.getElementById('birthDate').value='';document.getElementById('birthTime').value='';
  updateBirthInfo();render();
  const mf=document.getElementById('monthFortune');if(mf.style.display==='block'){mf.style.display='none';toggleMonthFortune()}}
 function saveBirth(){const d=document.getElementById('birthDate').value,t=document.getElementById('birthTime').value;
@@ -762,8 +762,8 @@ function clearBirth(){try{localStorage.removeItem('mycal-birth')}catch(e){}
  document.getElementById('birthDate').value='';document.getElementById('birthTime').value='';
  updateBirthInfo();render();
  const mf=document.getElementById('monthFortune');if(mf.style.display==='block'){mf.style.display='none';toggleMonthFortune()}}
-function restoreBirth(){let b=birthData();if(b&&b.preset==='wife'&&b.date!=='1991-09-24'){b={date:'1991-09-24',time:'08:00',preset:'wife'};try{localStorage.setItem('mycal-birth',JSON.stringify(b))}catch(e){}}if(b){document.getElementById('birthDate').value=b.date;
- document.getElementById('birthTime').value=b.time||''}updateBirthInfo()}
+function restoreBirth(){let b=birthData();if(b&&b.preset==='wife'&&b.date!=='1991-09-24'){b={date:'1991-09-24',time:'08:00',preset:'wife'};try{localStorage.setItem('mycal-birth',JSON.stringify(b))}catch(e){}}if(b&&b.preset!=='wife'){document.getElementById('birthDate').value=b.date;
+ document.getElementById('birthTime').value=b.time||''}else{document.getElementById('birthDate').value='';document.getElementById('birthTime').value=''}updateBirthInfo()}
 function sajuLine(key){const base=new Date('2026-12-08T00:00:00'),d=new Date(key+'T00:00:00');
  const diff=Math.round((d-base)/86400000);const si=((2+diff)%10+10)%10,bi=((4+diff)%12+12)%12;
  const sp=sipsinOf(si);const help=(!birthData()&&ELEM[Math.floor(si/2)]==='목')?' · 목 기운, 용신 도움':' · '+ELEM[Math.floor(si/2)]+' 기운';
