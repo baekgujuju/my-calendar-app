@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>나만의 캘린더 v23</title><style>
+<title>나만의 캘린더</title><style>
 /* ══════════════════════════════════════════════════════════════════════════
    나만의 캘린더 · Liquid Glass
    Ice Aurora(라이트, 기본) / Deep Aurora(다크, body.dark)
@@ -467,7 +467,7 @@ html{touch-action:manipulation}
 <div class="wrap">
 <section class="glass">
 <div class="hd"><button class="icbtn" onclick="toggleDrawer(true)">☰</button>
-<button class="nav" onclick="move(-1)">‹</button><span style="font-size:10px;font-weight:800;color:#888">v23</span><div class="ym" id="ym" onclick="openPicker()" style="cursor:pointer"></div><button onclick="toggleMonthFortune()" style="border:0;background:#e7f6ec;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer">🔮 이달</button><button class="nav" onclick="move(1)">›</button>
+<button class="nav" onclick="move(-1)">‹</button><div class="ym" id="ym" onclick="openPicker()" style="cursor:pointer"></div><button onclick="toggleMonthFortune()" style="border:0;background:#e7f6ec;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer">🔮 이달</button><button class="nav" onclick="move(1)">›</button>
 <div class="sp"></div><span class="theme-sw"><button id="sunBtn" onclick="setTheme(false)" style="border:0;border-radius:999px;padding:3px 8px;font-size:16px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);cursor:pointer">☀️</button><button id="moonBtn" onclick="setTheme(true)" style="border:0;border-radius:999px;padding:3px 8px;font-size:16px;background:transparent;cursor:pointer">🌙</button></span><button class="icbtn" onclick="openSearch()" style="font-size:22px">🔍</button></div>
 <div class="quick"><input id="quick" placeholder="✦ 내일 오후 3시 병원 회의"><button onclick="quickAdd()">추가</button></div>
 <div class="dow"><div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div></div>
@@ -577,6 +577,8 @@ window.__eventsReady=Promise.resolve().then(async()=>{try{if(navigator.storage&&
      stripFileData(events);try{render()}catch(e){}try{migrateAttachments()}catch(e){}}}}
  }catch(e){}
  return true});
+function saveFilter(){try{localStorage.setItem('mycal-filter',JSON.stringify({m:document.getElementById('fMuse').checked,p:document.getElementById('fPickle').checked}))}catch(e){}}
+function restoreFilter(){try{const f=JSON.parse(localStorage.getItem('mycal-filter'));if(f){document.getElementById('fMuse').checked=f.m!==false;document.getElementById('fPickle').checked=f.p!==false}}catch(e){}}
 function evOn(key,all){const fm=document.getElementById('fMuse'),fp=document.getElementById('fPickle');return events.filter(e=>{const a=e.author||'me';if(!all&&a==='muse'&&!(fm&&fm.checked))return false;if(!all&&a==='pickle'&&!(fp&&fp.checked))return false;const end=e.end||e.d;
  if(key>=e.d&&key<=end)return true;
  if(e.repeat==='daily')return key>=e.d;
@@ -1061,10 +1063,10 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
 <button id="syncBtn" onclick="setupSync()">☁️ 연동</button>
 
 <div id="scrim2" onclick="toggleDrawer(false)"></div>
-<aside id="drawer"><div style="font-size:20px;font-weight:800">나만의 캘린더 <span style="font-size:12px;color:#888">v23</span></div>
+<aside id="drawer"><div style="font-size:20px;font-weight:800">나만의 캘린더</div>
 <h3>작성자</h3>
-<label>뮤즈 작성 <input type="checkbox" id="fMuse" onchange="render()"></label>
-<label>피클 작성 <input type="checkbox" id="fPickle" onchange="render()"></label>
+<label><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#d9e8d0;vertical-align:middle;margin-right:6px"></span>뮤즈 작성 <input type="checkbox" id="fMuse" checked onchange="saveFilter();render()"></label>
+<label><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f3d9e8;vertical-align:middle;margin-right:6px"></span>피클 작성 <input type="checkbox" id="fPickle" checked onchange="saveFilter();render()"></label>
 <div style="font-size:12px;color:#999">둘 다 끄면 내가 기록한 것만 보입니다.</div>
 <h3>보기</h3><div class="seg"><button id="vMonth" class="on" onclick="setView(false)">월간</button><button id="vList" onclick="setView(true)">목록</button></div>
 <h3>이번달 기념일</h3><div id="anniList" style="font-size:13.5px;line-height:1.8"></div>
@@ -1101,4 +1103,4 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
   document.addEventListener('pointercancel',function(){ lastE=null; clear(); },{passive:true});
 })();
 </script>
-</body></html>
+<script>restoreFilter();render();</script></body></html>
