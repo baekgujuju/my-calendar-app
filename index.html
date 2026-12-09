@@ -168,7 +168,8 @@ body.dark .cell.today.sel{box-shadow:inset 0 0 0 1.5px rgba(96,165,250,.7)}
   padding:0 6px;box-shadow:0 3px 9px rgba(37,99,235,.38)}
 .cell.other .dn{color:rgba(120,135,158,.55)}
 body.dark .cell.other .dn{color:rgba(148,175,220,.4)}
-.lunar{display:none}
+.lunar{display:inline-block;margin-left:2px;font-size:8.5px;font-weight:600;line-height:21px;color:var(--ink3);vertical-align:top;letter-spacing:-.03em;white-space:nowrap}
+.cell.other .lunar{opacity:.55}
 
 /* ── 일정 칩 ── */
 .chip{font-size:10px;line-height:1.4;font-weight:600;border-radius:7px;padding:0 3px;margin:2px 0 0;
@@ -661,7 +662,6 @@ const HOL={'2027-01-01':'신정','2026-12-07':'대설','2026-12-22':'동지'};
 const HOL_FIXED={'01-01':'신정','03-01':'삼일절','05-05':'어린이날','06-06':'현충일','08-15':'광복절','10-03':'개천절','10-09':'한글날','12-25':'크리스마스'};
 const TERMS={'01-05': '소한', '01-20': '대한', '02-04': '입춘', '02-19': '우수', '03-05': '경칩', '03-20': '춘분', '04-05': '청명', '04-20': '곡우', '05-05': '입하', '05-21': '소만', '06-05': '망종', '06-21': '하지', '07-07': '소서', '07-22': '대서', '08-07': '입추', '08-23': '처서', '09-07': '백로', '09-23': '추분', '10-08': '한로', '10-23': '상강', '11-07': '입동', '11-22': '소설', '12-07': '대설', '12-22': '동지'};
 const FEST={'2025-01-29': '설날', '2025-02-12': '정월대보름', '2025-05-05': '부처님오신날', '2025-05-31': '단오', '2025-08-29': '칠석', '2025-10-06': '추석', '2026-02-17': '설날', '2026-03-03': '정월대보름', '2026-05-24': '부처님오신날', '2026-06-19': '단오', '2026-08-19': '칠석', '2026-09-25': '추석', '2026-10-19': '중양절', '2027-02-07': '설날', '2027-02-21': '정월대보름', '2027-05-13': '부처님오신날', '2027-06-09': '단오', '2027-08-08': '칠석', '2027-09-15': '추석', '2027-10-08': '중양절'};
-const LUNAR={'2026-12-09':'11.1','2026-12-23':'11.15'};
 let seed=[];
 let events;try{events=JSON.parse(localStorage.getItem('mycal-v32'))||seed}catch(e){events=seed}if(!Array.isArray(events))events=[];events=events.filter(e=>e&&typeof e.d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.d))
 /* v23: 시작 즉시 대용량 fileData를 events에서 분리한다. 마이그레이션(비동기)을 기다리지 않고
@@ -1143,8 +1143,7 @@ function render(){
   h+='<div class="mblock" data-ym="'+mc.getFullYear()+'년 '+(mc.getMonth()+1)+'월"><div class="mlabel">'+mc.getFullYear()+'. '+(mc.getMonth()+1)+'.</div><div class="mgrid">';
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=fmt(d),evs=evOn(key);
   h+='<div class="cell'+(d.getMonth()!==mc.getMonth()?' other':'')+(key===fmt(today)?' today':'')+(key===sel?' sel':'')+'" onclick="pick(\''+key+'\')" ondblclick="sel=\''+key+'\';addType(\'일정\')">';
-  h+='<div class="starwrap"><div class="dn '+(d.getDay()===0?'sun':d.getDay()===6?'sat':'')+'">'+d.getDate()+'</div>'+(evs.some(e=>e.s==='⭐')?'<span class="st"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5 L15.2 20.5 L3.2 9.3 L20.8 9.3 L8.8 20.5 Z"/></svg></span>':'')+'</div>';
-  h+='<div class="lunar">'+(LUNAR[key]||'')+'</div>';
+  h+='<div class="starwrap"><div class="dn '+(d.getDay()===0?'sun':d.getDay()===6?'sat':'')+'">'+d.getDate()+'</div>'+(evs.some(e=>e.s==='⭐')?'<span class="st"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5 L15.2 20.5 L3.2 9.3 L20.8 9.3 L8.8 20.5 Z"/></svg></span>':'')+(()=>{const L=solarToLunar(key);return (L.d===1||L.d===15)?'<span class="lunar" title="음력 '+(L.leap?'윤':'')+L.m+'월 '+L.d+'일">'+(L.leap?'윤':'')+L.m+'.'+L.d+'</span>':''})()+'</div>';
   const basics=[HOL[key],HOL_FIXED[key.slice(5)],TERMS[key.slice(5)],FEST[key]].filter((v,i,a)=>v&&a.indexOf(v)===i);
   basics.forEach(nm=>{if(!evs.some(e=>e.t===nm))h+='<div class="chip hol">'+nm+'</div>'});
   evs.slice(0,2).forEach(e=>{const c=COLORS[e.c||0];if(e.end&&e.end>e.d&&key!==e.d){if(d.getDay()===0){const sp2=Math.min(7,Math.round((new Date(e.end)-d)/86400000)+1);h+='<div class="chip spanbar" style="position:relative;z-index:2;width:calc('+sp2*100+'% + '+(sp2-1)*2+'px);background:'+c[1]+'">'+esc(e.t)+'</div>'}else h+='<div class="chip" style="visibility:hidden">·</div>';return}
