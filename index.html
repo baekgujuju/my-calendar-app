@@ -430,11 +430,36 @@ input[type=file]::file-selector-button{border:1px solid var(--field-bd);backgrou
   transition:background .25s var(--ease),color .25s var(--ease)}
 #drawer .seg button.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:var(--on-accent);
   box-shadow:0 6px 16px rgba(29,78,216,.28)}
-#drawer .birthrow{display:flex;gap:6px;margin:6px 0}
-#drawer .birthrow input{flex:1;min-width:0;padding:9px;border-radius:11px;border:1px solid var(--field-bd);background:var(--field);color:var(--ink);font-family:inherit}
-#drawer .birthbtns{display:flex;gap:6px}
-#drawer .birthbtns button{flex:1;padding:9px;border-radius:11px;border:1px solid var(--field-bd);background:var(--field);color:var(--ink);font-weight:700;cursor:pointer}
-#birthInfo{font-size:12.5px;line-height:1.6;color:var(--ink2);margin-top:7px}
+#drawer .birthrow{display:flex;gap:8px;margin:8px 0 10px}
+#drawer .birthfield{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:0;margin:0}
+#drawer .birthfield:first-child{flex:1.5}
+#drawer .birthfield span{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--ink3);padding-left:3px}
+#drawer .birthrow input{width:100%;min-width:0;height:47px;padding:0 9px;border-radius:15px;
+  border:1px solid var(--glass-border);color:var(--ink);font-family:inherit;font-size:14.5px;font-weight:650;
+  background:linear-gradient(160deg,var(--glass-sheen),transparent 55%),var(--field);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(15,23,42,.05),0 5px 14px rgba(30,58,138,.08);
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  outline:none;appearance:none;-webkit-appearance:none;
+  transition:border-color .25s var(--ease),box-shadow .25s var(--ease),transform .3s var(--spring)}
+#drawer .birthrow input:focus{border-color:var(--accent-2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 0 0 3px var(--accent-soft),0 8px 18px rgba(29,78,216,.16)}
+#drawer .birthrow input::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
+body.dark #drawer .birthrow input{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 14px rgba(0,0,0,.28)}
+body.dark #drawer .birthrow input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.7}
+#drawer .birthbtns{display:flex;gap:8px}
+#drawer .birthbtns button{flex:1;min-width:0;height:45px;padding:0 6px;border-radius:15px;
+  font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;
+  transition:transform .3s var(--spring),box-shadow .25s var(--ease),background .25s var(--ease)}
+#drawer .birthbtns button:active{transform:scale(.96)}
+#drawer .birth-apply{border:1px solid transparent;color:var(--on-accent);
+  background:linear-gradient(180deg,var(--accent-2),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 9px 20px rgba(29,78,216,.30)}
+#drawer .birth-restore{border:1px solid var(--glass-border);color:var(--ink2);
+  background:linear-gradient(160deg,var(--glass-sheen),transparent 55%),var(--field);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 5px 14px rgba(30,58,138,.08);
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+body.dark #drawer .birth-restore{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 14px rgba(0,0,0,.28)}
+#birthInfo{font-size:12.5px;line-height:1.6;color:var(--ink2);margin-top:9px}
 #scrim2{position:fixed;inset:0;background:var(--scrim);z-index:34;display:none}
 #scrim2.open{display:block}
 
@@ -713,7 +738,7 @@ function birthPillars(){const b=birthData();if(!b)return null;const L=solarToLun
  let hour='';if(b.time){const h=parseInt(b.time.slice(0,2));const hb=BR[Math.floor(((h+1)%24)/2)];hour=' · '+hb+'시'}
  return {b:b,day:STEMS[ds]+BR[bi],stem:STEMS[ds],elem:ELEM[Math.floor(ds/2)],month:mp,hour:hour}}
 function updateBirthInfo(){const el=document.getElementById('birthInfo');if(!el)return;const bp=birthPillars();
- if(!bp){el.textContent='기본값(정 일간 · 용신 목) 기준으로 운수를 보여줍니다.';return}
+ if(!bp){el.textContent='대표님 정보(정 일간 · 용신 목) 기준으로 운수를 보여줍니다.';return}
  el.innerHTML='일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.'}
 function saveBirth(){const d=document.getElementById('birthDate').value,t=document.getElementById('birthTime').value;
  if(!d){document.getElementById('birthInfo').textContent='양력 생년월일을 먼저 입력해 주세요.';return}
@@ -752,7 +777,7 @@ function toggleMonthFortune(){const el=document.getElementById('monthFortune');
  for(let d=1;d<=last;d++){const key=fmt(new Date(y,mo,d));const L=solarToLunar(key);
   const id=L.y+'-'+L.m+'-'+(L.leap?1:0);
   if(!g||g.id!==id){g={id:id,L:L,from:d,to:d};groups.push(g)}else g.to=d}
- let html='<button class="mf-close" onclick="toggleMonthFortune()" aria-label="닫기">✕</button><div class="mf-title">🔮 '+(mo+1)+'월 운수 <span style="font-size:12px;font-weight:600;opacity:.75">('+(birthData()?STEMS[userStemIdx()]+' 일간 기준':'기본값 정 일간 · 용신 목')+')</span></div>';
+ let html='<button class="mf-close" onclick="toggleMonthFortune()" aria-label="닫기">✕</button><div class="mf-title">🔮 '+(mo+1)+'월 운수 <span style="font-size:12px;font-weight:600;opacity:.75">('+(birthData()?STEMS[userStemIdx()]+' 일간 기준':'대표님 정보 · 정 일간 · 용신 목')+')</span></div>';
  groups.forEach(function(gr){const pil=lunarMonthPillar(gr.L);const sp=sipsinOf(STEMS.indexOf(pil[0]));const det=MONTH_DETAIL[sp];
   html+='<section class="mf-month"><div class="mf-head">음력 '+(gr.L.leap?'윤':'')+gr.L.m+'월 · '+pil+'월 ('+sp+')</div>'
   +'<div class="mf-range">양력 '+(mo+1)+'월 '+gr.from+'일 ~ '+(mo+1)+'월 '+gr.to+'일 · '+pil[1]+'('+BR_ELEM[pil[1]]+') 기운</div>'
@@ -1303,9 +1328,9 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
 <label><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f3d9e8;vertical-align:middle;margin-right:6px"></span>피클 작성 <input type="checkbox" id="fPickle" checked onchange="saveFilter();render()"></label>
 <div style="font-size:12px;color:#999">둘 다 끄면 내가 기록한 것만 보입니다.</div>
 <h3>사주 맞춤 (양력 생년월일시)</h3>
-<div class="birthrow"><input type="date" id="birthDate" aria-label="양력 생년월일"><input type="time" id="birthTime" aria-label="태어난 시각"></div>
-<div class="birthbtns"><button onclick="saveBirth()">저장</button><button onclick="clearBirth()">기본값으로</button></div>
-<div id="birthInfo">기본값(정 일간 · 용신 목) 기준으로 운수를 보여줍니다.</div>
+<div class="birthrow"><label class="birthfield"><span>생년월일</span><input type="date" id="birthDate" aria-label="양력 생년월일"></label><label class="birthfield"><span>태어난 시각</span><input type="time" id="birthTime" aria-label="태어난 시각"></label></div>
+<div class="birthbtns"><button class="birth-apply" onclick="saveBirth()">위 정보로 변경</button><button class="birth-restore" onclick="clearBirth()">대표님 정보로 복구</button></div>
+<div id="birthInfo">대표님 정보(정 일간 · 용신 목) 기준으로 운수를 보여줍니다.</div>
 <h3>보기</h3><div class="seg"><button id="vMonth" class="on" onclick="setView(false)">월간</button><button id="vList" onclick="setView(true)">목록</button></div>
 <h3>이번달 기념일</h3><div id="anniList" style="font-size:13.5px;line-height:1.8"></div>
 <h3>데이터</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="exportJSON()">JSON 내보내기</button><label style="border:1px solid #ccc;border-radius:8px;padding:2px 8px;cursor:pointer">JSON 가져오기<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label><button onclick="exportICS()">ICS 내보내기</button></div>
