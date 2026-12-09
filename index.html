@@ -446,9 +446,11 @@ input[type=file]::file-selector-button{border:1px solid var(--field-bd);backgrou
 #drawer .birthrow input::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
 body.dark #drawer .birthrow input{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 14px rgba(0,0,0,.28)}
 body.dark #drawer .birthrow input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.7}
-#drawer .birthbtns{display:flex;gap:8px}
+#drawer .birthbtns{display:flex;flex-wrap:wrap;gap:8px}
+#drawer .birthbtns .birth-apply{flex:1 1 100%}
+#drawer .birthbtns button.on{outline:2px solid var(--accent-2);outline-offset:1px}
 #drawer .birthbtns button{flex:1;min-width:0;height:45px;padding:0 6px;border-radius:15px;
-  font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;
+  font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;
   transition:transform .3s var(--spring),box-shadow .25s var(--ease),background .25s var(--ease)}
 #drawer .birthbtns button:active{transform:scale(.96)}
 #drawer .birth-apply{border:1px solid transparent;color:var(--on-accent);
@@ -738,9 +740,18 @@ function birthPillars(){const b=birthData();if(!b)return null;const L=solarToLun
  const bi=((4+Math.round((new Date(b.date+'T00:00:00')-new Date('2026-12-08T00:00:00'))/86400000))%12+12)%12;
  let hour='';if(b.time){const h=parseInt(b.time.slice(0,2));const hb=BR[Math.floor(((h+1)%24)/2)];hour=' · '+hb+'시'}
  return {b:b,day:STEMS[ds]+BR[bi],stem:STEMS[ds],elem:ELEM[Math.floor(ds/2)],month:mp,hour:hour}}
-function updateBirthInfo(){const el=document.getElementById('birthInfo');if(!el)return;const bp=birthPillars();
+function updateBirthInfo(){const el=document.getElementById('birthInfo');if(!el)return;const bp=birthPillars();const b=birthData();
+ const mode=!b?'ceo':(b.preset==='wife'?'wife':'custom');
+ const btns={ceo:'birthCeoBtn',wife:'birthWifeBtn',custom:'birthApplyBtn'};
+ Object.keys(btns).forEach(k=>{const x=document.getElementById(btns[k]);if(x)x.classList.toggle('on',k===mode)});
  if(!bp){el.className='default';el.textContent='기본은 하대표님의 사주를 기준으로 표시됩니다.';return}
- el.className='';el.innerHTML='일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.'}
+ el.className='';
+ if(b&&b.preset==='wife'){el.innerHTML='사모님 사주 기준 · 신미생 8월 17일 진시 (양력 1991-08-17 가정)<br>일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.';return}
+ el.innerHTML='일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.'}
+function applyWifeBirth(){try{localStorage.setItem('mycal-birth',JSON.stringify({date:'1991-08-17',time:'08:00',preset:'wife'}))}catch(e){}
+ document.getElementById('birthDate').value='1991-08-17';document.getElementById('birthTime').value='08:00';
+ updateBirthInfo();render();
+ const mf=document.getElementById('monthFortune');if(mf.style.display==='block'){mf.style.display='none';toggleMonthFortune()}}
 function saveBirth(){const d=document.getElementById('birthDate').value,t=document.getElementById('birthTime').value;
  if(!d){const bi=document.getElementById('birthInfo');bi.className='';bi.textContent='양력 생년월일을 먼저 입력해 주세요.';return}
  try{localStorage.setItem('mycal-birth',JSON.stringify({date:d,time:t||''}))}catch(e){}
@@ -778,7 +789,7 @@ function toggleMonthFortune(){const el=document.getElementById('monthFortune');
  for(let d=1;d<=last;d++){const key=fmt(new Date(y,mo,d));const L=solarToLunar(key);
   const id=L.y+'-'+L.m+'-'+(L.leap?1:0);
   if(!g||g.id!==id){g={id:id,L:L,from:d,to:d};groups.push(g)}else g.to=d}
- let html='<button class="mf-close" onclick="toggleMonthFortune()" aria-label="닫기">✕</button><div class="mf-title">🔮 '+(mo+1)+'월 운수 <span style="font-size:12px;font-weight:600;opacity:.75">('+(birthData()?STEMS[userStemIdx()]+' 일간 기준':'대표님 정보 · 정 일간 · 용신 목')+')</span></div>';
+ let html='<button class="mf-close" onclick="toggleMonthFortune()" aria-label="닫기">✕</button><div class="mf-title">🔮 '+(mo+1)+'월 운수 <span style="font-size:12px;font-weight:600;opacity:.75">('+((birthData()&&birthData().preset==='wife')?'사모님 정보 · '+STEMS[userStemIdx()]+' 일간 기준':birthData()?STEMS[userStemIdx()]+' 일간 기준':'대표님 정보 · 정 일간 · 용신 목')+')</span></div>';
  groups.forEach(function(gr){const pil=lunarMonthPillar(gr.L);const sp=sipsinOf(STEMS.indexOf(pil[0]));const det=MONTH_DETAIL[sp];
   html+='<section class="mf-month"><div class="mf-head">음력 '+(gr.L.leap?'윤':'')+gr.L.m+'월 · '+pil+'월 ('+sp+')</div>'
   +'<div class="mf-range">양력 '+(mo+1)+'월 '+gr.from+'일 ~ '+(mo+1)+'월 '+gr.to+'일 · '+pil[1]+'('+BR_ELEM[pil[1]]+') 기운</div>'
@@ -1330,7 +1341,7 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
 <div style="font-size:12px;color:#999">둘 다 끄면 내가 기록한 것만 보입니다.</div>
 <h3>사주 맞춤 (양력 생년월일시)</h3>
 <div class="birthrow"><label class="birthfield"><span>생년월일</span><input type="date" id="birthDate" aria-label="양력 생년월일"></label><label class="birthfield"><span>태어난 시각</span><input type="time" id="birthTime" aria-label="태어난 시각"></label></div>
-<div class="birthbtns"><button class="birth-apply" onclick="saveBirth()">위 정보로 변경</button><button class="birth-restore" onclick="clearBirth()">대표님 정보로 복구</button></div>
+<div class="birthbtns"><button class="birth-apply" id="birthApplyBtn" onclick="saveBirth()">위 정보로 변경</button><button class="birth-restore" id="birthCeoBtn" onclick="clearBirth()">대표님 사주기준으로 변경</button><button class="birth-restore" id="birthWifeBtn" onclick="applyWifeBirth()">사모님 사주기준으로 변경</button></div>
 <div id="birthInfo" class="default">기본은 하대표님의 사주를 기준으로 표시됩니다.</div>
 <h3>날씨</h3>
 <label>매일의 날씨효과 <input type="checkbox" id="wxFxChk" checked onchange="setWeatherFx(this.checked)"></label>
