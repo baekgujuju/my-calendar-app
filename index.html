@@ -745,9 +745,9 @@ function updateBirthInfo(){const el=document.getElementById('birthInfo');if(!el)
  const mode=!b?'ceo':(b.preset==='wife'?'wife':'custom');
  const btns={ceo:'birthCeoBtn',wife:'birthWifeBtn',custom:'birthApplyBtn'};
  Object.keys(btns).forEach(k=>{const x=document.getElementById(btns[k]);if(x)x.classList.toggle('on',k===mode)});
- if(!bp){el.className='';el.innerHTML='대표님 사주 기준<br>일간 <b>정(화)</b> · 일주 정미 · 용신 목<br>운수는 이 일간 기준 십신으로 계산합니다.';return}
+ if(!bp){el.className='';el.innerHTML='대표님 사주기준 :<br>연주 경신 · 월주 을유 · 시주 을사<br>일간 <b>정(화)</b> · 일주 정미 · 용신 목<br>운수는 이 일간 기준 십신으로 계산합니다.';return}
  el.className='';
- if(b&&b.preset==='wife'){el.innerHTML='사모님 사주 기준 · 신미생 음력 8월 17일 진시 (양력 1991-09-24)<br>일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.';return}
+ if(b&&b.preset==='wife'){el.innerHTML='사모님 사주기준 :<br>신미생 음력 8월 17일 진시 (양력 1991-09-24)<br>일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.';return}
  el.innerHTML='일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.'}
 function applyWifeBirth(){try{localStorage.setItem('mycal-birth',JSON.stringify({date:'1991-09-24',time:'08:00',preset:'wife'}))}catch(e){}
  document.getElementById('birthDate').value='';document.getElementById('birthTime').value='';
