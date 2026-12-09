@@ -430,6 +430,11 @@ input[type=file]::file-selector-button{border:1px solid var(--field-bd);backgrou
   transition:background .25s var(--ease),color .25s var(--ease)}
 #drawer .seg button.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:var(--on-accent);
   box-shadow:0 6px 16px rgba(29,78,216,.28)}
+#drawer .birthrow{display:flex;gap:6px;margin:6px 0}
+#drawer .birthrow input{flex:1;min-width:0;padding:9px;border-radius:11px;border:1px solid var(--field-bd);background:var(--field);color:var(--ink);font-family:inherit}
+#drawer .birthbtns{display:flex;gap:6px}
+#drawer .birthbtns button{flex:1;padding:9px;border-radius:11px;border:1px solid var(--field-bd);background:var(--field);color:var(--ink);font-weight:700;cursor:pointer}
+#birthInfo{font-size:12.5px;line-height:1.6;color:var(--ink2);margin-top:7px}
 #scrim2{position:fixed;inset:0;background:var(--scrim);z-index:34;display:none}
 #scrim2.open{display:block}
 
@@ -628,7 +633,7 @@ let events;try{events=JSON.parse(localStorage.getItem('mycal-v32'))||seed}catch(
 window.__attachQueue=[];
 function stripFileData(list){let n=0;for(const e of list||[]){if(e&&typeof e.fileData==='string'&&e.fileData){if(!e.fileId)e.fileId='att-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);window.__attachQueue.push({id:e.fileId,name:e.file||'',type:e.fileType||'',dataUrl:e.fileData,created:Date.now()});delete e.fileData;n++}}return n}
 function cleanupStorage(){try{localStorage.removeItem('mycal-notified')}catch(e){}
- try{const rm=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mycal-')&&!['mycal-favs','mycal-dirty','mycal-theme','mycal-filter'].includes(k))rm.push(k)}rm.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}catch(e){}}
+ try{const rm=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mycal-')&&!['mycal-favs','mycal-dirty','mycal-theme','mycal-filter','mycal-birth'].includes(k))rm.push(k)}rm.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}catch(e){}}
 stripFileData(events);
 /* v23: events 본체는 IndexedDB('kv' 스토어)에 저장한다. localStorage에는 토큰·설정만 남긴다.
    구버전 localStorage 일정은 메모리로 읽은 뒤, IndexedDB 이전이 끝나면 키를 지워 용량을 비운다. */
@@ -685,20 +690,49 @@ function stk(x){return x==='cake1'?CAKE:(x||'')}
 
 const STEMS=['갑','을','병','정','무','기','경','신','임','계'],BR=['자','축','인','묘','진','사','오','미','신','유','술','해'];
 const SIPSIN={갑:'정인 · 목 기운, 용신 도움',을:'편인 · 목 기운, 용신 도움',병:'겁재 · 경쟁·지출 주의',정:'비견 · 내 방식대로',무:'상관 · 표현·말조심',기:'식신 · 여유·먹는 복',경:'정재 · 돈·실속',신:'편재 · 기회·변동',임:'정관 · 책임·평가',계:'편관 · 압박·건강'};
+
+const ELEM=['목','화','토','금','수'];
+function birthData(){try{const b=JSON.parse(localStorage.getItem('mycal-birth'));return (b&&/^\d{4}-\d{2}-\d{2}$/.test(b.date))?b:null}catch(e){return null}}
+function dayStemIdx(key){const base=new Date('2026-12-08T00:00:00'),d=new Date(key+'T00:00:00');
+ const diff=Math.round((d-base)/86400000);return ((2+diff)%10+10)%10}
+function userStemIdx(){const b=birthData();return b?dayStemIdx(b.date):3} /* 기본값 정 일간 */
+function sipsinOf(stemIdx){const me=userStemIdx();const diff=((Math.floor(stemIdx/2)-Math.floor(me/2))%5+5)%5;
+ const same=(stemIdx%2)===(me%2);
+ return [['비견','겁재'],['식신','상관'],['편재','정재'],['편관','정관'],['편인','정인']][diff][same?0:1]}
+function birthPillars(){const b=birthData();if(!b)return null;const L=solarToLunar(b.date);
+ const mp=lunarMonthPillar(L);const ds=dayStemIdx(b.date);
+ const bi=((4+Math.round((new Date(b.date+'T00:00:00')-new Date('2026-12-08T00:00:00'))/86400000))%12+12)%12;
+ let hour='';if(b.time){const h=parseInt(b.time.slice(0,2));const hb=BR[Math.floor(((h+1)%24)/2)];hour=' · '+hb+'시'}
+ return {b:b,day:STEMS[ds]+BR[bi],stem:STEMS[ds],elem:ELEM[Math.floor(ds/2)],month:mp,hour:hour}}
+function updateBirthInfo(){const el=document.getElementById('birthInfo');if(!el)return;const bp=birthPillars();
+ if(!bp){el.textContent='기본값(정 일간 · 용신 목) 기준으로 운수를 보여줍니다.';return}
+ el.innerHTML='일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.'}
+function saveBirth(){const d=document.getElementById('birthDate').value,t=document.getElementById('birthTime').value;
+ if(!d){document.getElementById('birthInfo').textContent='양력 생년월일을 먼저 입력해 주세요.';return}
+ try{localStorage.setItem('mycal-birth',JSON.stringify({date:d,time:t||''}))}catch(e){}
+ updateBirthInfo();render();
+ const mf=document.getElementById('monthFortune');if(mf.style.display==='block'){mf.style.display='none';toggleMonthFortune()}}
+function clearBirth(){try{localStorage.removeItem('mycal-birth')}catch(e){}
+ document.getElementById('birthDate').value='';document.getElementById('birthTime').value='';
+ updateBirthInfo();render();
+ const mf=document.getElementById('monthFortune');if(mf.style.display==='block'){mf.style.display='none';toggleMonthFortune()}}
+function restoreBirth(){const b=birthData();if(b){document.getElementById('birthDate').value=b.date;
+ document.getElementById('birthTime').value=b.time||''}updateBirthInfo()}
 function sajuLine(key){const base=new Date('2026-12-08T00:00:00'),d=new Date(key+'T00:00:00');
  const diff=Math.round((d-base)/86400000);const si=((2+diff)%10+10)%10,bi=((4+diff)%12+12)%12;
- return STEMS[si]+BR[bi]+'일 · '+SIPSIN[STEMS[si]]}
+ const sp=sipsinOf(si);const help=(!birthData()&&ELEM[Math.floor(si/2)]==='목')?' · 목 기운, 용신 도움':' · '+ELEM[Math.floor(si/2)]+' 기운';
+ return STEMS[si]+BR[bi]+'일 · '+sp+help}
 const MONTH_DETAIL={
-갑:{flow:'정인월입니다. 윗사람·문서·자격·공부 쪽에서 도움이 들어오기 쉬운 달로, 새 일을 벌이기보다 기반을 갖추고 인정받는 쪽이 유리합니다.',money:'돈·일: 직접 뛰는 수익보다 계약·승인·소개를 통한 흐름이 강합니다. 병원 운영에서는 인력·장비·제도 정비처럼 오래 가는 결정에 좋고, 투자에서는 공부한 종목만 차분히 담는 편이 낫습니다.',people:'사람: 멘토·선배·전문가와 연결되면 일이 풀립니다. 아랫사람에게는 가르치고 맡기는 방식이 통합니다.',care:'조심: 도움받을 것을 기대만 하고 결정을 미루지 마세요. 문서의 작은 조항을 놓치기 쉽습니다.',yong:'용신 목 도움: 목 기운이 들어와 용신이 살아나는 달입니다. 몸과 마음의 회복, 새 계획의 싹을 틔우기에 좋습니다.'},
-을:{flow:'편인월입니다. 아이디어와 직관이 살아나고, 남과 다른 방식으로 길이 열리는 달입니다. 다만 생각이 많아 실행이 늦어질 수 있습니다.',money:'돈·일: 기획·연구·새 사업 구상에 강합니다. 투자에서는 남들이 보지 못한 기회를 포착할 수 있으나, 검증 없이 크게 들어가면 흔들립니다.',people:'사람: 부드럽게 설득하면 통하고, 예술·기술 쪽 사람과 인연이 생기기 쉽습니다.',care:'조심: 우유부단과 과한 걱정입니다. 결정 기한을 정해 두세요.',yong:'용신 목 도움: 목 기운이 용신을 도와 컨디션과 판단이 맑아지는 달입니다. 산책·독서·새 공부가 약이 됩니다.'},
-병:{flow:'겁재월입니다. 경쟁과 지출이 늘기 쉽고, 내 몫을 지키는 싸움이 생기기 쉬운 달입니다. 속도를 줄이고 방어에 집중하세요.',money:'돈·일: 동업·공동 투자·보증은 피하는 편이 낫습니다. 병원에서는 경쟁 병원 동향과 비용 누수를 점검하기 좋습니다.',people:'사람: 동료·형제·경쟁자와 부딪히기 쉽습니다. 자존심 싸움으로 번지지 않게 한 발 물러서세요.',care:'조심: 충동 결제, 과속, 무리한 확장입니다. 큰 지출은 하루 묵혀 결정하세요.',yong:'용신 목 도움: 목 기운이 약해지는 달이라 체력 소모가 큽니다. 수면과 휴식을 먼저 챙기면 손실을 줄일 수 있습니다.'},
-정:{flow:'비견월입니다. 내 방식대로 밀고 나가기 좋고, 주체성이 강해지는 달입니다. 혼자 결정하는 일에 힘이 실립니다.',money:'돈·일: 내 판단으로 시작한 일이 성과를 내기 쉽습니다. 다만 남과 나눠야 할 몫까지 욕심내면 분쟁이 생깁니다.',people:'사람: 솔직함이 통하지만 고집으로 보일 수 있습니다. 가까운 사람일수록 말을 부드럽게 하세요.',care:'조심: 고집과 독단입니다. 반대 의견을 한 번은 끝까지 들어보세요.',yong:'용신 목 도움: 목의 도움이 직접 닿지 않는 달이라, 스스로 리듬을 만드는 것이 중요합니다. 규칙적인 운동이 좋습니다.'},
-무:{flow:'상관월입니다. 말·글·표현·발표에 강해지는 달로, 밖으로 드러나는 활동이 성과를 만듭니다.',money:'돈·일: 홍보·강의·협상·새 제안에 유리합니다. 병원에서는 대외 활동과 환자 커뮤니케이션 개선에 좋습니다. 투자에서는 뉴스에 흔들려 매매가 잦아지기 쉽습니다.',people:'사람: 직설적인 말이 상처가 될 수 있습니다. 특히 윗사람·기관과의 마찰을 조심하세요.',care:'조심: 계약 문구와 말실수입니다. 중요한 문서는 한 번 더 읽고 보내세요.',yong:'용신 목 도움: 목 기운이 토를 눌러 주는 구조라, 계획을 세우고 틀을 잡으면 성과가 단단해집니다.'},
-기:{flow:'식신월입니다. 여유와 먹는 복이 있고, 실속을 챙기며 꾸준히 쌓아 가는 달입니다. 무리하지 않아도 흐름이 안정됩니다.',money:'돈·일: 꾸준한 매출·임대·배당처럼 반복 수입이 안정됩니다. 새 확장보다 기존 수익 구조를 다듬기 좋습니다.',people:'사람: 편한 모임과 가족 시간이 회복을 줍니다. 아랫사람을 챙기면 신뢰가 쌓입니다.',care:'조심: 과식·나태·체중 증가입니다. 건강검진 일정을 챙기세요.',yong:'용신 목 도움: 목이 토를 다스려 과함을 줄여 줍니다. 식단과 생활 리듬을 정돈하면 운이 더 좋아집니다.'},
-경:{flow:'정재월입니다. 돈 흐름이 안정되고, 약속과 신용이 재산이 되는 달입니다. 현실적인 계산이 잘 맞는 시기입니다.',money:'돈·일: 수금·정산·계약 마무리에 좋습니다. 투자에서는 우량주·현금 비중 관리처럼 지키는 전략이 유리합니다.',people:'사람: 약속을 지키면 신뢰가 크게 오릅니다. 배우자·파트너와의 돈 이야기는 투명하게 하세요.',care:'조심: 인색해 보이거나 작은 돈에 집착하는 모습입니다. 쓸 곳에는 확실히 쓰세요.',yong:'용신 목 도움: 금 기운이 목을 치는 달이라 피로가 쌓이기 쉽습니다. 무리한 일정은 줄이고 회복 시간을 확보하세요.'},
-신:{flow:'편재월입니다. 기회와 변동수가 함께 오는 달로, 돈이 움직이는 폭이 커집니다. 기회를 잡되 욕심을 경계하세요.',money:'돈·일: 새 거래·투자 기회가 보이기 쉽습니다. 분산하고 손절 기준을 먼저 정하면 변동이 기회가 됩니다. 병원에서는 비급여·신규 프로그램 같은 변동성 있는 수익을 점검하기 좋습니다.',people:'사람: 새 인연과 거래처가 생기기 쉽습니다. 다만 돈이 얽힌 약속은 문서로 남기세요.',care:'조심: 투기·과욕·보증입니다. 한 번에 크게 베팅하지 마세요.',yong:'용신 목 도움: 금이 강해 용신 목이 눌리는 달입니다. 결정 전 하루 쉬어 가고, 몸의 신호를 무시하지 마세요.'},
-임:{flow:'정관월입니다. 책임과 평가를 받는 달로, 조직 안에서 위치가 드러나고 인정받을 기회가 옵니다.',money:'돈·일: 공식적인 일·인허가·평가·보고에 강합니다. 병원 운영에서는 규정·심사·평가 대비를 해 두면 유리합니다.',people:'사람: 윗사람·기관과의 관계가 중요합니다. 보고는 빠르고 정확하게 하세요.',care:'조심: 실수를 숨기거나 체면을 세우려 무리하는 것입니다. 솔직한 보고가 오히려 신뢰를 줍니다.',yong:'용신 목 도움: 수 기운이 목을 생해 주는 달이라, 배우고 준비한 만큼 다음 달로 이어지는 힘이 생깁니다.'},
-계:{flow:'편관월입니다. 압박과 긴장이 있지만, 그만큼 단련되고 권한이 커질 수 있는 달입니다. 건강 관리가 최우선입니다.',money:'돈·일: 어려운 과제·위기 대응에서 실력이 드러납니다. 무리한 투자보다 현금과 안전자산을 지키는 편이 낫습니다.',people:'사람: 강한 상대·기관과 충돌하기 쉽습니다. 정면 대결보다 절차와 기록으로 대응하세요.',care:'조심: 과로·혈압·수면 부족입니다. 몸이 보내는 신호를 미루지 마세요.',yong:'용신 목 도움: 수가 목을 도와 압박 속에서도 회복력이 생깁니다. 쉬는 날을 미리 정해 두면 달 전체가 안정됩니다.'}};
+정인:{flow:'정인월입니다. 윗사람·문서·자격·공부 쪽에서 도움이 들어오기 쉬운 달로, 새 일을 벌이기보다 기반을 갖추고 인정받는 쪽이 유리합니다.',money:'돈·일: 직접 뛰는 수익보다 계약·승인·소개를 통한 흐름이 강합니다. 병원 운영에서는 인력·장비·제도 정비처럼 오래 가는 결정에 좋고, 투자에서는 공부한 종목만 차분히 담는 편이 낫습니다.',people:'사람: 멘토·선배·전문가와 연결되면 일이 풀립니다. 아랫사람에게는 가르치고 맡기는 방식이 통합니다.',care:'조심: 도움받을 것을 기대만 하고 결정을 미루지 마세요. 문서의 작은 조항을 놓치기 쉽습니다.',yong:'용신 목 도움: 목 기운이 들어와 용신이 살아나는 달입니다. 몸과 마음의 회복, 새 계획의 싹을 틔우기에 좋습니다.'},
+편인:{flow:'편인월입니다. 아이디어와 직관이 살아나고, 남과 다른 방식으로 길이 열리는 달입니다. 다만 생각이 많아 실행이 늦어질 수 있습니다.',money:'돈·일: 기획·연구·새 사업 구상에 강합니다. 투자에서는 남들이 보지 못한 기회를 포착할 수 있으나, 검증 없이 크게 들어가면 흔들립니다.',people:'사람: 부드럽게 설득하면 통하고, 예술·기술 쪽 사람과 인연이 생기기 쉽습니다.',care:'조심: 우유부단과 과한 걱정입니다. 결정 기한을 정해 두세요.',yong:'용신 목 도움: 목 기운이 용신을 도와 컨디션과 판단이 맑아지는 달입니다. 산책·독서·새 공부가 약이 됩니다.'},
+겁재:{flow:'겁재월입니다. 경쟁과 지출이 늘기 쉽고, 내 몫을 지키는 싸움이 생기기 쉬운 달입니다. 속도를 줄이고 방어에 집중하세요.',money:'돈·일: 동업·공동 투자·보증은 피하는 편이 낫습니다. 병원에서는 경쟁 병원 동향과 비용 누수를 점검하기 좋습니다.',people:'사람: 동료·형제·경쟁자와 부딪히기 쉽습니다. 자존심 싸움으로 번지지 않게 한 발 물러서세요.',care:'조심: 충동 결제, 과속, 무리한 확장입니다. 큰 지출은 하루 묵혀 결정하세요.',yong:'용신 목 도움: 목 기운이 약해지는 달이라 체력 소모가 큽니다. 수면과 휴식을 먼저 챙기면 손실을 줄일 수 있습니다.'},
+비견:{flow:'비견월입니다. 내 방식대로 밀고 나가기 좋고, 주체성이 강해지는 달입니다. 혼자 결정하는 일에 힘이 실립니다.',money:'돈·일: 내 판단으로 시작한 일이 성과를 내기 쉽습니다. 다만 남과 나눠야 할 몫까지 욕심내면 분쟁이 생깁니다.',people:'사람: 솔직함이 통하지만 고집으로 보일 수 있습니다. 가까운 사람일수록 말을 부드럽게 하세요.',care:'조심: 고집과 독단입니다. 반대 의견을 한 번은 끝까지 들어보세요.',yong:'용신 목 도움: 목의 도움이 직접 닿지 않는 달이라, 스스로 리듬을 만드는 것이 중요합니다. 규칙적인 운동이 좋습니다.'},
+상관:{flow:'상관월입니다. 말·글·표현·발표에 강해지는 달로, 밖으로 드러나는 활동이 성과를 만듭니다.',money:'돈·일: 홍보·강의·협상·새 제안에 유리합니다. 병원에서는 대외 활동과 환자 커뮤니케이션 개선에 좋습니다. 투자에서는 뉴스에 흔들려 매매가 잦아지기 쉽습니다.',people:'사람: 직설적인 말이 상처가 될 수 있습니다. 특히 윗사람·기관과의 마찰을 조심하세요.',care:'조심: 계약 문구와 말실수입니다. 중요한 문서는 한 번 더 읽고 보내세요.',yong:'용신 목 도움: 목 기운이 토를 눌러 주는 구조라, 계획을 세우고 틀을 잡으면 성과가 단단해집니다.'},
+식신:{flow:'식신월입니다. 여유와 먹는 복이 있고, 실속을 챙기며 꾸준히 쌓아 가는 달입니다. 무리하지 않아도 흐름이 안정됩니다.',money:'돈·일: 꾸준한 매출·임대·배당처럼 반복 수입이 안정됩니다. 새 확장보다 기존 수익 구조를 다듬기 좋습니다.',people:'사람: 편한 모임과 가족 시간이 회복을 줍니다. 아랫사람을 챙기면 신뢰가 쌓입니다.',care:'조심: 과식·나태·체중 증가입니다. 건강검진 일정을 챙기세요.',yong:'용신 목 도움: 목이 토를 다스려 과함을 줄여 줍니다. 식단과 생활 리듬을 정돈하면 운이 더 좋아집니다.'},
+정재:{flow:'정재월입니다. 돈 흐름이 안정되고, 약속과 신용이 재산이 되는 달입니다. 현실적인 계산이 잘 맞는 시기입니다.',money:'돈·일: 수금·정산·계약 마무리에 좋습니다. 투자에서는 우량주·현금 비중 관리처럼 지키는 전략이 유리합니다.',people:'사람: 약속을 지키면 신뢰가 크게 오릅니다. 배우자·파트너와의 돈 이야기는 투명하게 하세요.',care:'조심: 인색해 보이거나 작은 돈에 집착하는 모습입니다. 쓸 곳에는 확실히 쓰세요.',yong:'용신 목 도움: 금 기운이 목을 치는 달이라 피로가 쌓이기 쉽습니다. 무리한 일정은 줄이고 회복 시간을 확보하세요.'},
+편재:{flow:'편재월입니다. 기회와 변동수가 함께 오는 달로, 돈이 움직이는 폭이 커집니다. 기회를 잡되 욕심을 경계하세요.',money:'돈·일: 새 거래·투자 기회가 보이기 쉽습니다. 분산하고 손절 기준을 먼저 정하면 변동이 기회가 됩니다. 병원에서는 비급여·신규 프로그램 같은 변동성 있는 수익을 점검하기 좋습니다.',people:'사람: 새 인연과 거래처가 생기기 쉽습니다. 다만 돈이 얽힌 약속은 문서로 남기세요.',care:'조심: 투기·과욕·보증입니다. 한 번에 크게 베팅하지 마세요.',yong:'용신 목 도움: 금이 강해 용신 목이 눌리는 달입니다. 결정 전 하루 쉬어 가고, 몸의 신호를 무시하지 마세요.'},
+정관:{flow:'정관월입니다. 책임과 평가를 받는 달로, 조직 안에서 위치가 드러나고 인정받을 기회가 옵니다.',money:'돈·일: 공식적인 일·인허가·평가·보고에 강합니다. 병원 운영에서는 규정·심사·평가 대비를 해 두면 유리합니다.',people:'사람: 윗사람·기관과의 관계가 중요합니다. 보고는 빠르고 정확하게 하세요.',care:'조심: 실수를 숨기거나 체면을 세우려 무리하는 것입니다. 솔직한 보고가 오히려 신뢰를 줍니다.',yong:'용신 목 도움: 수 기운이 목을 생해 주는 달이라, 배우고 준비한 만큼 다음 달로 이어지는 힘이 생깁니다.'},
+편관:{flow:'편관월입니다. 압박과 긴장이 있지만, 그만큼 단련되고 권한이 커질 수 있는 달입니다. 건강 관리가 최우선입니다.',money:'돈·일: 어려운 과제·위기 대응에서 실력이 드러납니다. 무리한 투자보다 현금과 안전자산을 지키는 편이 낫습니다.',people:'사람: 강한 상대·기관과 충돌하기 쉽습니다. 정면 대결보다 절차와 기록으로 대응하세요.',care:'조심: 과로·혈압·수면 부족입니다. 몸이 보내는 신호를 미루지 마세요.',yong:'용신 목 도움: 수가 목을 도와 압박 속에서도 회복력이 생깁니다. 쉬는 날을 미리 정해 두면 달 전체가 안정됩니다.'}};
 const BR_ELEM={자:'수',축:'토',인:'목',묘:'목',진:'토',사:'화',오:'화',미:'토',신:'금',유:'금',술:'토',해:'수'};
 function lunarMonthPillar(L){const branchIdx=(L.m+1)%12;const br=BR[branchIdx];
  const yearStem=((L.y-4)%10+10)%10;const inStem=[2,4,6,8,0][yearStem%5];
@@ -710,18 +744,19 @@ function toggleMonthFortune(){const el=document.getElementById('monthFortune');
  for(let d=1;d<=last;d++){const key=fmt(new Date(y,mo,d));const L=solarToLunar(key);
   const id=L.y+'-'+L.m+'-'+(L.leap?1:0);
   if(!g||g.id!==id){g={id:id,L:L,from:d,to:d};groups.push(g)}else g.to=d}
- let html='<button class="mf-close" onclick="toggleMonthFortune()" aria-label="닫기">✕</button><div class="mf-title">🔮 '+(mo+1)+'월 운수</div>';
- groups.forEach(function(gr){const pil=lunarMonthPillar(gr.L);const det=MONTH_DETAIL[pil[0]];
-  html+='<section class="mf-month"><div class="mf-head">음력 '+(gr.L.leap?'윤':'')+gr.L.m+'월 · '+pil+'월</div>'
+ let html='<button class="mf-close" onclick="toggleMonthFortune()" aria-label="닫기">✕</button><div class="mf-title">🔮 '+(mo+1)+'월 운수 <span style="font-size:12px;font-weight:600;opacity:.75">('+(birthData()?STEMS[userStemIdx()]+' 일간 기준':'기본값 정 일간 · 용신 목')+')</span></div>';
+ groups.forEach(function(gr){const pil=lunarMonthPillar(gr.L);const sp=sipsinOf(STEMS.indexOf(pil[0]));const det=MONTH_DETAIL[sp];
+  html+='<section class="mf-month"><div class="mf-head">음력 '+(gr.L.leap?'윤':'')+gr.L.m+'월 · '+pil+'월 ('+sp+')</div>'
   +'<div class="mf-range">양력 '+(mo+1)+'월 '+gr.from+'일 ~ '+(mo+1)+'월 '+gr.to+'일 · '+pil[1]+'('+BR_ELEM[pil[1]]+') 기운</div>'
   +'<div class="mf-sec">'+det.flow+'</div>'
   +'<div class="mf-sec"><b>💰 돈·일</b>'+det.money.replace('돈·일: ','')+'</div>'
   +'<div class="mf-sec"><b>🤝 사람</b>'+det.people.replace('사람: ','')+'</div>'
   +'<div class="mf-sec"><b>⚠️ 조심</b>'+det.care.replace('조심: ','')+'</div>'
-  +'<div class="mf-sec"><b>🌿 용신 목 도움</b>'+det.yong.replace('용신 목 도움: ','')+'</div></section>'});
+  +(birthData()?'<div class="mf-sec"><b>🌿 일간 도움</b>일간 '+STEMS[userStemIdx()]+'('+ELEM[Math.floor(userStemIdx()/2)]+') 기준 '+sp+'월입니다. '+det.yong.replace('용신 목 도움: ','').replace(/목 기운/g,ELEM[Math.floor(STEMS.indexOf(pil[0])/2)]+' 기운').replace(/용신 목/g,'일간').replace(/용신이/g,'일간이').replace(/용신을/g,'일간을')+'</div>'
+               :'<div class="mf-sec"><b>🌿 용신 목 도움</b>'+det.yong.replace('용신 목 도움: ','')+'</div>')+'</section>'});
  el.innerHTML=html;el.scrollTop=0;el.style.display='block'}
-const DAY_DETAIL={갑:'돈·일: 도움받는 날, 새 제안 검토 좋음<br>사람: 윗사람·멘토와 연결<br>조심: 기대만으로 결정 금지',을:'돈·일: 아이디어가 돈으로 이어질 수 있음<br>사람: 부드럽게 설득하면 통함<br>조심: 우유부단',병:'돈·일: 경쟁·지출 늘기 쉬움<br>사람: 동료와 부딪히기 쉬움<br>조심: 충동 결제·과속',정:'돈·일: 내 방식대로 밀기 좋음<br>사람: 솔직함이 통함<br>조심: 고집',무:'돈·일: 말·글·발표에 강함<br>사람: 직설이 상처 될 수 있음<br>조심: 계약 문구',기:'돈·일: 여유·먹는 복, 실속 챙기기<br>사람: 편한 모임 좋음<br>조심: 과식·나태',경:'돈·일: 정재, 돈 흐름 안정<br>사람: 약속 지키면 신뢰 상승<br>조심: 인색해 보이기',신:'돈·일: 편재, 기회·변동수<br>사람: 새 인연 가능<br>조심: 투기·과욕',임:'돈·일: 책임·평가받는 날<br>사람: 윗사람 눈치·보고 중요<br>조심: 실수 숨기기',계:'돈·일: 압박·긴장, 건강 챙기기<br>사람: 강한 상대와 충돌 주의<br>조심: 과로·혈압'};
-function sajuDetail(key){const base=new Date('2026-12-08T00:00:00'),d=new Date(key+'T00:00:00');const diff=Math.round((d-base)/86400000);const si=((2+diff)%10+10)%10;return DAY_DETAIL[STEMS[si]]}
+const DAY_DETAIL={정인:'돈·일: 도움받는 날, 새 제안 검토 좋음<br>사람: 윗사람·멘토와 연결<br>조심: 기대만으로 결정 금지',편인:'돈·일: 아이디어가 돈으로 이어질 수 있음<br>사람: 부드럽게 설득하면 통함<br>조심: 우유부단',겁재:'돈·일: 경쟁·지출 늘기 쉬움<br>사람: 동료와 부딪히기 쉬움<br>조심: 충동 결제·과속',비견:'돈·일: 내 방식대로 밀기 좋음<br>사람: 솔직함이 통함<br>조심: 고집',상관:'돈·일: 말·글·발표에 강함<br>사람: 직설이 상처 될 수 있음<br>조심: 계약 문구',식신:'돈·일: 여유·먹는 복, 실속 챙기기<br>사람: 편한 모임 좋음<br>조심: 과식·나태',정재:'돈·일: 정재, 돈 흐름 안정<br>사람: 약속 지키면 신뢰 상승<br>조심: 인색해 보이기',편재:'돈·일: 편재, 기회·변동수<br>사람: 새 인연 가능<br>조심: 투기·과욕',정관:'돈·일: 책임·평가받는 날<br>사람: 윗사람 눈치·보고 중요<br>조심: 실수 숨기기',편관:'돈·일: 압박·긴장, 건강 챙기기<br>사람: 강한 상대와 충돌 주의<br>조심: 과로·혈압'};
+function sajuDetail(key){const base=new Date('2026-12-08T00:00:00'),d=new Date(key+'T00:00:00');const diff=Math.round((d-base)/86400000);const si=((2+diff)%10+10)%10;return DAY_DETAIL[sipsinOf(si)]}
 function setTheme(d){document.body.classList.toggle('dark',!!d);document.getElementById('sunBtn').style.background=d?'transparent':'#fff';document.getElementById('moonBtn').style.background=d?'#fff':'transparent';try{localStorage.setItem('mycal-theme',d?'dark':'light')}catch(e){}}
 function restoreTheme(){try{const t=localStorage.getItem('mycal-theme');if(t==='dark'||t==='light')setTheme(t==='dark')}catch(e){}}
 restoreTheme();
@@ -1259,6 +1294,10 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
 <label><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#d9e8d0;vertical-align:middle;margin-right:6px"></span>뮤즈 작성 <input type="checkbox" id="fMuse" checked onchange="saveFilter();render()"></label>
 <label><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f3d9e8;vertical-align:middle;margin-right:6px"></span>피클 작성 <input type="checkbox" id="fPickle" checked onchange="saveFilter();render()"></label>
 <div style="font-size:12px;color:#999">둘 다 끄면 내가 기록한 것만 보입니다.</div>
+<h3>사주 맞춤 (양력 생년월일시)</h3>
+<div class="birthrow"><input type="date" id="birthDate" aria-label="양력 생년월일"><input type="time" id="birthTime" aria-label="태어난 시각"></div>
+<div class="birthbtns"><button onclick="saveBirth()">저장</button><button onclick="clearBirth()">기본값으로</button></div>
+<div id="birthInfo">기본값(정 일간 · 용신 목) 기준으로 운수를 보여줍니다.</div>
 <h3>보기</h3><div class="seg"><button id="vMonth" class="on" onclick="setView(false)">월간</button><button id="vList" onclick="setView(true)">목록</button></div>
 <h3>이번달 기념일</h3><div id="anniList" style="font-size:13.5px;line-height:1.8"></div>
 <h3>데이터</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="exportJSON()">JSON 내보내기</button><label style="border:1px solid #ccc;border-radius:8px;padding:2px 8px;cursor:pointer">JSON 가져오기<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label><button onclick="exportICS()">ICS 내보내기</button></div>
@@ -1294,4 +1333,4 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
   document.addEventListener('pointercancel',function(){ lastE=null; clear(); },{passive:true});
 })();
 </script>
-<script>restoreFilter();render();</script></body></html>
+<script>restoreFilter();restoreBirth();render();</script></body></html>
