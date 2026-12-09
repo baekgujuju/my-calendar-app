@@ -186,7 +186,10 @@ body.dark .chip{color:#0b1322!important;border-color:rgba(255,255,255,.18);
 .emojis{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:16px;line-height:1;
   pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.12))}
 .emojis svg{width:17px;height:17px}
-.dots,.more{display:none}
+.dots{display:none}
+.more{position:absolute;right:3px;bottom:2px;z-index:3;font-size:10px;line-height:1.35;font-weight:800;
+  color:var(--ink2);background:var(--sheet);border:1px solid var(--field-bd);border-radius:999px;
+  padding:0 5px;pointer-events:none;box-shadow:0 1px 3px rgba(30,40,60,.12)}
 
 body.compact .cell{min-height:84px}
 body.compact .chip{display:block}
@@ -199,7 +202,7 @@ body.compact .sticker,body.compact .emojis{display:none}
   -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
   border-top:1px solid var(--glass-border);border-radius:26px 26px 0 0;
   box-shadow:0 -16px 50px rgba(16,30,64,.22),inset 0 1px 1px rgba(255,255,255,.6);
-  padding:6px 18px 26px;height:46vh;max-height:46vh;overflow:auto;overscroll-behavior:contain;
+  padding:6px 18px 26px;height:40vh;height:40dvh;max-height:40vh;max-height:40dvh;overflow:auto;overscroll-behavior:contain;
   transform:translateY(115%);transition:transform .32s var(--ease);
   color:var(--ink);
 }
@@ -862,7 +865,7 @@ setInterval(checkAlarms,30000);setTimeout(checkAlarms,1500);
 function render(){
  document.getElementById('ym').textContent=cur.getFullYear()+'년 '+(cur.getMonth()+1)+'월';
  let h='';
- for(let mo=-1;mo<=2;mo++){const mc=new Date(cur.getFullYear(),cur.getMonth()+mo,1);
+ for(let mo=-1;mo<=1;mo++){const mc=new Date(cur.getFullYear(),cur.getMonth()+mo,1);
   const first=mc,start=new Date(first);start.setDate(1-first.getDay());
   h+='<div class="mblock" data-ym="'+mc.getFullYear()+'년 '+(mc.getMonth()+1)+'월"><div class="mlabel">'+mc.getFullYear()+'. '+(mc.getMonth()+1)+'.</div><div class="mgrid">';
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=fmt(d),evs=evOn(key);
@@ -877,7 +880,7 @@ function render(){
   if(evs.length)h+='<div class="dots">'+evs.slice(0,4).map(e=>'<i style="background:'+COLORS[e.c||0][1]+'"></i>').join('')+'</div>';
   if(evs.length>2)h+='<div class="more">+'+(evs.length-2)+'</div>';
   h+='</div>'}h+='</div></div>'}
- document.getElementById('grid').innerHTML=h;observeMonths();
+ const _g=document.getElementById('grid');_g.innerHTML=h;if(_g.clientHeight)_g.scrollTop=_g.clientHeight;observeMonths();
  const sd=new Date(sel+'T00:00:00'),dow='일월화수목금토'[sd.getDay()];
  const evs=evOn(sel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
  let lh='<div class="handle" onclick="document.getElementById(\'list\').classList.remove(\'open\')"></div><div class="sheet-head"><span class="dt">'+(sd.getMonth()+1)+'. '+sd.getDate()+'. '+dow+'</span>'+'<span class="lun">'+lunarLabel(solarToLunar(sel))+'</span>'+'<span class="wx">5° / 7° 🌦️ ›</span></div>';
@@ -1001,12 +1004,17 @@ function closePicker(){document.getElementById('picker').classList.remove('open'
 function applyPicker(){const y=parseInt(wheelVal(wY)),m=parseInt(wheelVal(wM)),d=parseInt(wheelVal(wD));
  cur=new Date(y,m-1,1);sel=fmt(new Date(y,m-1,d));closePicker();render()}
 
-let scrollLock=false;
+let scrollLock=false,scrollSettleT=null;
 const gridEl=document.getElementById('grid');
+function settleMonthScroll(){if(scrollLock||!gridEl.clientHeight)return;
+ const page=Math.round(gridEl.scrollTop/gridEl.clientHeight);
+ if(page===1)return;
+ scrollLock=true;move(page===0?-1:1);
+ requestAnimationFrame(()=>{gridEl.scrollTop=gridEl.clientHeight;
+  setTimeout(()=>{gridEl.scrollTop=gridEl.clientHeight;scrollLock=false},60)})}
 gridEl.addEventListener('scroll',()=>{if(scrollLock)return;
- if(gridEl.scrollTop+gridEl.clientHeight>gridEl.scrollHeight-30){scrollLock=true;const keep=gridEl.clientHeight;move(1);gridEl.scrollTop=keep*2;setTimeout(()=>scrollLock=false,700)}
- else if(gridEl.scrollTop<30&&window.__wentDown){scrollLock=true;const keep=gridEl.clientHeight;move(-1);gridEl.scrollTop=keep*2;setTimeout(()=>scrollLock=false,700)}
- if(gridEl.scrollTop>gridEl.clientHeight)window.__wentDown=true},{passive:true});
+ clearTimeout(scrollSettleT);scrollSettleT=setTimeout(settleMonthScroll,90)},{passive:true});
+gridEl.addEventListener('scrollend',()=>{clearTimeout(scrollSettleT);settleMonthScroll()},{passive:true});
 
 function observeMonths(){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){document.getElementById('ym').textContent=e.target.dataset.ym.replace('년 ','. ').replace('월','.');
  const pill=document.getElementById('monthPill');pill.textContent=e.target.dataset.ym.split(' ')[1];pill.classList.add('show');
