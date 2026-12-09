@@ -556,11 +556,19 @@ html,body{overflow-x:hidden!important;overscroll-behavior-x:none}
   #sdlg{max-height:92dvh;padding:14px}
   .stkgrid{max-height:110px}
 }
+
+/* ── 오늘 날씨 배경 효과 (연희동·남가좌동 고정 좌표, Open-Meteo) ── */
+#weatherFx{position:fixed;inset:0;z-index:1;pointer-events:none}
+body[data-weather="clear"]{--orb1:#38bdf8;--orb2:#fbbf24;--orb3:#34d399}
+body[data-weather="cloudy"]{--orb1:#94a3b8;--orb2:#cbd5e1;--orb3:#a5b4fc;--orb-op:.22}
+body.dark[data-weather="cloudy"]{--orb-op:.28}
+body[data-weather="rain"]{--orb1:#3b82f6;--orb2:#6366f1;--orb3:#0ea5e9}
+body[data-weather="snow"]{--orb1:#bae6fd;--orb2:#e0e7ff;--orb3:#f0f9ff}
 </style><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나만의 캘린더">
 <link rel="manifest" href="manifest.json">
-</head><body><script>try{if(localStorage.getItem('mycal-theme')==='dark')document.body.classList.add('dark')}catch(e){}</script><div class="mesh-bg" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+</head><body><script>try{if(localStorage.getItem('mycal-theme')==='dark')document.body.classList.add('dark')}catch(e){}</script><div class="mesh-bg" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div><canvas id="weatherFx" aria-hidden="true"></canvas>
 <div class="wrap">
 <section class="glass">
 <div class="hd"><button class="icbtn" onclick="toggleDrawer(true)">☰</button>
@@ -633,7 +641,7 @@ let events;try{events=JSON.parse(localStorage.getItem('mycal-v32'))||seed}catch(
 window.__attachQueue=[];
 function stripFileData(list){let n=0;for(const e of list||[]){if(e&&typeof e.fileData==='string'&&e.fileData){if(!e.fileId)e.fileId='att-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);window.__attachQueue.push({id:e.fileId,name:e.file||'',type:e.fileType||'',dataUrl:e.fileData,created:Date.now()});delete e.fileData;n++}}return n}
 function cleanupStorage(){try{localStorage.removeItem('mycal-notified')}catch(e){}
- try{const rm=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mycal-')&&!['mycal-favs','mycal-dirty','mycal-theme','mycal-filter','mycal-birth'].includes(k))rm.push(k)}rm.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}catch(e){}}
+ try{const rm=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mycal-')&&!['mycal-favs','mycal-dirty','mycal-theme','mycal-filter','mycal-birth','mycal-weather'].includes(k))rm.push(k)}rm.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}catch(e){}}
 stripFileData(events);
 /* v23: events 본체는 IndexedDB('kv' 스토어)에 저장한다. localStorage에는 토큰·설정만 남긴다.
    구버전 localStorage 일정은 메모리로 읽은 뒤, IndexedDB 이전이 끝나면 키를 지워 용량을 비운다. */
@@ -1331,6 +1339,85 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
   document.addEventListener('pointerdown',onMove,{passive:true});
   document.addEventListener('pointerup',function(){ lastE=null; clear(); },{passive:true});
   document.addEventListener('pointercancel',function(){ lastE=null; clear(); },{passive:true});
+})();
+</script>
+
+<script>
+/* ── 오늘 날씨 배경: 연희동·남가좌동(37.57,126.92) 고정 좌표, 위치 권한 없음 ──
+   Open-Meteo 무료 API의 현재 날씨 코드(WMO)로 맑음/흐림/비/눈을 판정해
+   화면 전체 캔버스 효과로 표시한다. 1시간 캐시 + 날짜가 바뀌면 재조회. */
+(function(){
+  var cv=document.getElementById('weatherFx'); if(!cv) return;
+  var ctx=cv.getContext('2d'), W=0,H=0,DPR=1,parts=[],kind='',isDay=1,raf=0,t0=0;
+  var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
+    cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);seed();}
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function seed(){parts=[];var n=kind==='snow'?110:kind==='rain'?130:kind==='cloudy'?9:kind==='clear'?26:0;
+    for(var i=0;i<n;i++)parts.push({x:rnd(0,W),y:rnd(0,H),r:kind==='cloudy'?rnd(70,150):rnd(1,3.2),
+      s:kind==='rain'?rnd(9,16):kind==='snow'?rnd(.5,1.6):rnd(.08,.3),ph:rnd(0,6.28),o:rnd(.25,.8)});}
+  function draw(t){
+    ctx.clearRect(0,0,W,H);var dark=document.body.classList.contains('dark');
+    if(kind==='clear'){
+      var g=ctx.createRadialGradient(W*.82,H*.06,0,W*.82,H*.06,Math.max(W,H)*.75);
+      g.addColorStop(0,isDay?'rgba(253,224,71,.50)':'rgba(191,219,254,.28)');
+      g.addColorStop(.35,isDay?'rgba(125,211,252,.18)':'rgba(96,165,250,.10)');
+      g.addColorStop(1,'rgba(125,211,252,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      ctx.beginPath();ctx.arc(W*.86,H*.045,isDay?17:13,0,6.29);
+      ctx.fillStyle=isDay?'rgba(253,224,71,.55)':'rgba(226,232,240,.85)';ctx.fill();
+      if(!isDay){ctx.fillStyle='rgba(255,255,255,.8)';
+        parts.forEach(function(p){ctx.globalAlpha=p.o*(0.6+0.4*Math.sin(t/700+p.ph));
+          ctx.beginPath();ctx.arc(p.x,p.y,p.r*.55,0,6.29);ctx.fill();});ctx.globalAlpha=1;}
+    }else if(kind==='cloudy'){
+      parts.forEach(function(p){var x=((p.x+t*.008*p.s*10)%(W+p.r*2))-p.r;
+        var g=ctx.createRadialGradient(x,p.y*.55,0,x,p.y*.55,p.r);
+        g.addColorStop(0,dark?'rgba(148,163,184,.20)':'rgba(255,255,255,.55)');
+        g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;
+        ctx.beginPath();ctx.ellipse(x,p.y*.55,p.r,p.r*.42,0,0,6.29);ctx.fill();});
+    }else if(kind==='rain'||kind==='snow'){
+      parts.forEach(function(p){
+        if(kind==='rain'){p.y+=p.s;p.x+=p.s*.18;
+          ctx.strokeStyle=dark?'rgba(147,197,253,.45)':'rgba(59,130,246,.38)';
+          ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(p.x,p.y);
+          ctx.lineTo(p.x-p.s*.18,p.y-p.s*1.4);ctx.stroke();}
+        else{p.y+=p.s;p.x+=Math.sin(t/900+p.ph)*.45;
+          ctx.globalAlpha=p.o;ctx.fillStyle=dark?'#fff':'rgba(125,180,245,.95)';
+          ctx.shadowColor='rgba(148,197,255,.8)';ctx.shadowBlur=dark?2:4;
+          ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.29);ctx.fill();
+          ctx.shadowBlur=0;ctx.globalAlpha=1;}
+        if(p.y>H+20){p.y=-20;p.x=rnd(0,W)} if(p.x>W+20)p.x=-20;});
+    }
+    if(!reduced&&!document.hidden)raf=requestAnimationFrame(draw);
+  }
+  function apply(k,day){kind=k;isDay=day==null?1:day;
+    document.body.dataset.weather=k;document.body.dataset.weatherDay=String(isDay);
+    seed();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);}
+  function kindOf(c){c=+c;
+    if([71,73,75,77,85,86].indexOf(c)>=0)return 'snow';
+    if((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95)return 'rain';
+    if(c===0||c===1)return 'clear';
+    return 'cloudy';}
+  function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+  function load(){
+    var cache=null;try{cache=JSON.parse(localStorage.getItem('mycal-weather'))}catch(e){}
+    if(cache&&cache.kind)apply(cache.kind,cache.isDay);
+    if(cache&&cache.date===today()&&Date.now()-cache.ts<3600000)return;
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.92&current=weather_code,is_day&daily=weather_code&timezone=Asia%2FSeoul')
+      .then(function(r){return r.json()}).then(function(j){
+        var code=(j.current&&j.current.weather_code!=null)?j.current.weather_code:
+          (j.daily&&j.daily.weather_code?j.daily.weather_code[0]:3);
+        var day=j.current?j.current.is_day:1,k=kindOf(code);
+        apply(k,day);
+        try{localStorage.setItem('mycal-weather',JSON.stringify(
+          {date:today(),ts:Date.now(),code:code,kind:k,isDay:day}))}catch(e){}
+      }).catch(function(){if(!kind)apply('cloudy',1);});
+  }
+  addEventListener('resize',resize);resize();load();
+  setInterval(load,3600000);
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden){load();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);}});
+  window.__weatherFx={apply:apply,kindOf:kindOf};
 })();
 </script>
 <script>restoreFilter();restoreBirth();render();</script></body></html>
