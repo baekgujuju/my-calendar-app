@@ -138,7 +138,7 @@ body.dark #moonBtn{background:rgba(255,255,255,.16)!important;box-shadow:0 1px 4
 .dow .sat,.dn.sat{color:var(--sat)}
 
 /* ── 달력 그리드 ── */
-#grid{display:block;height:var(--gridh);overflow-y:scroll;overflow-x:hidden;
+#grid{display:block;height:var(--gridh);max-width:100%;overflow-y:scroll;overflow-x:hidden!important;
   scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   overscroll-behavior:contain}
 #grid::-webkit-scrollbar{display:none}
@@ -450,7 +450,9 @@ body.agenda .glass{padding-bottom:8px}
   padding:16px;font-size:13px;line-height:1.7;color:var(--ink)}
 #monthFortune b{font-size:13.5px}
 input,select,textarea{font-size:16px!important}
-html{touch-action:manipulation}
+html{touch-action:pan-y;overscroll-behavior-x:none}
+html,body{overflow-x:hidden!important;overscroll-behavior-x:none}
+#grid,.mblock,.mgrid,.cell{touch-action:pan-y!important;overscroll-behavior-x:none!important}
 .datebtn{flex:1 1 0;width:0;min-height:32px;height:auto;line-height:1.35;padding-top:5px!important;padding-bottom:5px!important;box-sizing:border-box;border:1px solid var(--field-bd);background:var(--field);border-radius:12px;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;padding:0 6px;white-space:nowrap;overflow:hidden}
 .datewheel{display:none;padding:8px 2px 12px}
 .datewheel.open{display:block}
@@ -1099,13 +1101,33 @@ function applyPicker(){const y=parseInt(wheelVal(wY)),m=parseInt(wheelVal(wM)),d
 
 let scrollLock=false,scrollSettleT=null;
 const gridEl=document.getElementById('grid');
-function settleMonthScroll(){if(scrollLock||!gridEl.clientHeight||document.body.classList.contains('list-open'))return;
+/* 좌우 제스처는 달 이동으로 절대 이어지지 않게 축 잠금:
+   가로 우세 드래그는 세로 스크롤·스냅 정착을 모두 차단하고 가운데 달로 고정 */
+let _gx=null,_gy=null,_gAxis=null,_gHorizUntil=0;
+gridEl.addEventListener('touchstart',e=>{const t=e.touches[0];_gx=t.clientX;_gy=t.clientY;_gAxis=null},{passive:true});
+gridEl.addEventListener('touchmove',e=>{if(_gx===null)return;const t=e.touches[0];
+ const dx=t.clientX-_gx,dy=t.clientY-_gy;
+ if(!_gAxis&&Math.max(Math.abs(dx),Math.abs(dy))>8)_gAxis=Math.abs(dx)>=Math.abs(dy)?'x':'y';
+ if(_gAxis==='x'){_gHorizUntil=Date.now()+400;clearTimeout(scrollSettleT);
+  if(e.cancelable)e.preventDefault();
+  if(gridEl.scrollLeft)gridEl.scrollLeft=0;
+  if(gridEl.clientHeight&&Math.abs(gridEl.scrollTop-gridEl.clientHeight)>1)gridEl.scrollTop=gridEl.clientHeight;}
+},{passive:false});
+const _gEnd=()=>{_gx=_gy=null;if(_gAxis==='x')_gHorizUntil=Date.now()+400;_gAxis=null;
+ if(gridEl.scrollLeft)gridEl.scrollLeft=0};
+gridEl.addEventListener('touchend',_gEnd,{passive:true});
+gridEl.addEventListener('touchcancel',_gEnd,{passive:true});
+gridEl.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();_gHorizUntil=Date.now()+400;gridEl.scrollLeft=0}},{passive:false});
+function settleMonthScroll(){if(Date.now()<_gHorizUntil){if(gridEl.clientHeight)gridEl.scrollTop=gridEl.clientHeight;gridEl.scrollLeft=0;return}
+ if(scrollLock||!gridEl.clientHeight||document.body.classList.contains('list-open'))return;
  const page=Math.round(gridEl.scrollTop/gridEl.clientHeight);
  if(page===1)return;
  scrollLock=true;move(page===0?-1:1);
  requestAnimationFrame(()=>{gridEl.scrollTop=gridEl.clientHeight;
   setTimeout(()=>{gridEl.scrollTop=gridEl.clientHeight;scrollLock=false},60)})}
-gridEl.addEventListener('scroll',()=>{if(scrollLock)return;
+gridEl.addEventListener('scroll',()=>{if(gridEl.scrollLeft)gridEl.scrollLeft=0;
+ if(Date.now()<_gHorizUntil){clearTimeout(scrollSettleT);return}
+ if(scrollLock)return;
  clearTimeout(scrollSettleT);scrollSettleT=setTimeout(settleMonthScroll,90)},{passive:true});
 gridEl.addEventListener('scrollend',()=>{clearTimeout(scrollSettleT);settleMonthScroll()},{passive:true});
 
