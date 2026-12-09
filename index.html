@@ -462,7 +462,74 @@ html{touch-action:manipulation}
 #stkBtn svg{display:block;margin:auto}
 .filebtn{flex:none;white-space:nowrap;border:1px solid var(--field-bd);background:var(--field);color:var(--ink2);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
 .filerow{gap:8px}.filerow .chev{margin-left:0;flex:none}
-#fileName{flex:1;min-width:0;font-size:12px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.daterow{display:flex;gap:8px}.daterow input{flex:1 1 0!important;width:0!important;height:32px!important;box-sizing:border-box}</style><link rel="apple-touch-icon" href="apple-touch-icon.png">
+#fileName{flex:1;min-width:0;font-size:12px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.daterow{display:flex;gap:8px}.daterow input{flex:1 1 0!important;width:0!important;height:32px!important;box-sizing:border-box}
+/* ── 가로 회전(landscape) 대응 ── */
+@media (orientation:landscape) and (min-width:560px){
+  :root{--gridh:calc(100dvh - 92px)}
+  .wrap{max-width:min(1240px,100vw);padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+  .glass{padding:8px 10px 6px;border-radius:22px}
+  .hd{padding:0 2px 3px}
+  .hd .ym{font-size:clamp(19px,2.6vw,24px)}
+  .dow div{padding:3px 0 4px;font-size:11px}
+  .cell{padding:3px 4px 20px;border-radius:11px}
+  .starwrap{height:19px}
+  .cell .dn{font-size:13.5px;line-height:19px;height:19px;min-width:19px}
+  .chip{font-size:11px;line-height:1.35;padding:0 5px;margin-top:2px}
+  .emojis{font-size:14px;bottom:2px}
+  .emojis svg{width:15px;height:15px}
+  /* 상세탭: 가로에서는 오른쪽 패널 */
+  #list{left:auto;right:0;top:0;bottom:0;width:min(420px,42vw);
+    height:100dvh;max-height:100dvh;border-radius:26px 0 0 26px;border-top:0;
+    border-left:1px solid var(--glass-border);
+    padding:10px 20px calc(22px + env(safe-area-inset-bottom,0px));
+    transform:translateX(115%)}
+  #list.open{transform:translateX(0)}
+  .fab{right:max(16px,env(safe-area-inset-right));bottom:16px;width:50px;height:50px;font-size:25px}
+  .fabmenu{right:max(16px,env(safe-area-inset-right));bottom:76px}
+  #syncBtn{left:max(14px,env(safe-area-inset-left));bottom:16px}
+  .todaypill,#todayPill{bottom:18px}
+  #agenda{max-width:min(900px,calc(100vw - 24px))}
+  #dlg{width:min(720px,96vw);height:min(100dvh,860px);max-height:100dvh;border-radius:24px}
+  dialog{max-height:94dvh}
+  #sdlg{width:min(560px,92vw);max-height:88dvh}
+  .picker{left:50%;right:auto;transform:translateX(-50%);width:min(560px,96vw)}
+  #monthFortune{top:54px;width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 70px);overflow:auto}
+  #drawer{width:min(340px,46vw);padding-top:16px}
+}
+/* 폰 가로(낮은 높이): 한 달이 화면 높이에 들어가도록 압축 */
+@media (orientation:landscape) and (max-height:520px){
+  :root{--gridh:calc(100dvh - 66px)}
+  .wrap{padding-top:5px;padding-bottom:5px}
+  .glass{padding:5px 8px 3px;border-radius:18px}
+  .hd{padding-bottom:1px}
+  .hd .ym{font-size:18px}
+  .hd .nav{font-size:17px;padding:3px 4px}
+  .icbtn{width:27px;height:27px;font-size:13px}
+  .theme-sw button{padding:2px 4px;font-size:12px}
+  .dow div{padding:1px 0 2px;font-size:9.5px}
+  .cell{padding:1px 3px 14px;border-radius:9px}
+  .starwrap{height:15px}
+  .starwrap .st svg{width:13px;height:13px}
+  .cell .dn{font-size:11.5px;line-height:15px;height:15px;min-width:15px}
+  .cell.today .dn{padding:0 5px}
+  .chip{font-size:9.5px;line-height:1.25;padding:0 4px;margin-top:1px;border-radius:5px}
+  .emojis{font-size:11px;bottom:0}
+  .emojis svg{width:12px;height:12px}
+  .more{font-size:8.5px;right:2px;bottom:1px;padding:0 4px}
+  .fab{width:44px;height:44px;font-size:22px;bottom:10px}
+  .fabmenu{bottom:62px}
+  #syncBtn{bottom:10px;padding:6px 11px}
+  .todaypill,#todayPill{bottom:12px;padding:8px 15px;font-size:13px}
+  .picker{padding:8px 16px 10px}
+  .picker .wheel{height:144px}
+  .picker .cols::before{top:54px}
+  .wheelpad{height:54px}
+  .picker .btns{margin-top:8px}
+  .picker .btns button{padding:9px}
+  #sdlg{max-height:92dvh;padding:14px}
+  .stkgrid{max-height:110px}
+}
+</style><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나만의 캘린더">
 <link rel="manifest" href="manifest.json">
@@ -970,7 +1037,18 @@ async function exportJSON(){const out=[];
   if(c.fileId&&!c.fileData){try{const rec=await idbGet(c.fileId);if(rec&&validDataUrl(rec.dataUrl))c.fileData=rec.dataUrl}catch(err){}}
   out.push(c)}
  download('my-calendar-events.json',JSON.stringify(out,null,2),'application/json')}
-function importJSON(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{const _imp=JSON.parse(t);if(!Array.isArray(_imp))throw 0;events=_imp;stripFileData(events);persist();render();migrateAttachments();alert('가져왔습니다: '+events.length+'건')}catch(e){alert('JSON 형식이 아닙니다')}})}
+function importJSON(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{const _imp=JSON.parse(t);if(!Array.isArray(_imp))throw 0;events=_imp;stripFileData(events);persist();
+/* 가로/세로 회전 시 가운데 달 블록으로 재정렬 */
+(function(){let wasLand=window.innerWidth>window.innerHeight,t=null;
+function onResize(){const land=window.innerWidth>window.innerHeight;
+ if(land===wasLand)return;wasLand=land;clearTimeout(t);
+ t=setTimeout(()=>{const g=document.getElementById('grid');
+  if(g&&g.clientHeight)g.scrollTop=g.clientHeight;
+  const l=document.getElementById('list');if(l)l.style.transform='';},120)}
+window.addEventListener('resize',onResize);
+window.addEventListener('orientationchange',()=>setTimeout(onResize,60));})();
+
+render();migrateAttachments();alert('가져왔습니다: '+events.length+'건')}catch(e){alert('JSON 형식이 아닙니다')}})}
 function exportICS(){let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//my-calendar//KO\r\n';
  events.forEach((e,i)=>{s+='BEGIN:VEVENT\r\nUID:'+i+'@my-calendar\r\nSUMMARY:'+e.t+'\r\n';
   s+=e.time?'DTSTART:'+e.d.replace(/-/g,'')+'T'+e.time.replace(':','')+'00\r\n':'DTSTART;VALUE=DATE:'+e.d.replace(/-/g,'')+'\r\n';
