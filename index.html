@@ -746,10 +746,10 @@ function updateBirthInfo(){const el=document.getElementById('birthInfo');if(!el)
  Object.keys(btns).forEach(k=>{const x=document.getElementById(btns[k]);if(x)x.classList.toggle('on',k===mode)});
  if(!bp){el.className='default';el.textContent='기본은 하대표님의 사주를 기준으로 표시됩니다.';return}
  el.className='';
- if(b&&b.preset==='wife'){el.innerHTML='사모님 사주 기준 · 신미생 8월 17일 진시 (양력 1991-08-17 가정)<br>일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.';return}
+ if(b&&b.preset==='wife'){el.innerHTML='사모님 사주 기준 · 신미생 음력 8월 17일 진시 (양력 1991-09-24)<br>일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.';return}
  el.innerHTML='일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.'}
-function applyWifeBirth(){try{localStorage.setItem('mycal-birth',JSON.stringify({date:'1991-08-17',time:'08:00',preset:'wife'}))}catch(e){}
- document.getElementById('birthDate').value='1991-08-17';document.getElementById('birthTime').value='08:00';
+function applyWifeBirth(){try{localStorage.setItem('mycal-birth',JSON.stringify({date:'1991-09-24',time:'08:00',preset:'wife'}))}catch(e){}
+ document.getElementById('birthDate').value='1991-09-24';document.getElementById('birthTime').value='08:00';
  updateBirthInfo();render();
  const mf=document.getElementById('monthFortune');if(mf.style.display==='block'){mf.style.display='none';toggleMonthFortune()}}
 function saveBirth(){const d=document.getElementById('birthDate').value,t=document.getElementById('birthTime').value;
@@ -761,7 +761,7 @@ function clearBirth(){try{localStorage.removeItem('mycal-birth')}catch(e){}
  document.getElementById('birthDate').value='';document.getElementById('birthTime').value='';
  updateBirthInfo();render();
  const mf=document.getElementById('monthFortune');if(mf.style.display==='block'){mf.style.display='none';toggleMonthFortune()}}
-function restoreBirth(){const b=birthData();if(b){document.getElementById('birthDate').value=b.date;
+function restoreBirth(){let b=birthData();if(b&&b.preset==='wife'&&b.date!=='1991-09-24'){b={date:'1991-09-24',time:'08:00',preset:'wife'};try{localStorage.setItem('mycal-birth',JSON.stringify(b))}catch(e){}}if(b){document.getElementById('birthDate').value=b.date;
  document.getElementById('birthTime').value=b.time||''}updateBirthInfo()}
 function sajuLine(key){const base=new Date('2026-12-08T00:00:00'),d=new Date(key+'T00:00:00');
  const diff=Math.round((d-base)/86400000);const si=((2+diff)%10+10)%10,bi=((4+diff)%12+12)%12;
