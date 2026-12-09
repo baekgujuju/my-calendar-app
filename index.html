@@ -594,7 +594,7 @@ body[data-weather="snow"]{--orb1:#bae6fd;--orb2:#e0e7ff;--orb3:#f0f9ff}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나만의 캘린더">
 <link rel="manifest" href="manifest.json">
-</head><body><script>try{if(localStorage.getItem('mycal-theme')==='dark')document.body.classList.add('dark')}catch(e){}</script><div class="mesh-bg" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div><canvas id="weatherFx" aria-hidden="true"></canvas>
+</head><body><script>try{if(localStorage.getItem('mycal-theme')!=='light')document.body.classList.add('dark')}catch(e){document.body.classList.add('dark')}</script><div class="mesh-bg" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div><canvas id="weatherFx" aria-hidden="true"></canvas>
 <div class="wrap">
 <section class="glass">
 <div class="hd"><button class="icbtn" onclick="toggleDrawer(true)">☰</button>
@@ -792,7 +792,7 @@ function toggleMonthFortune(){const el=document.getElementById('monthFortune');
 const DAY_DETAIL={정인:'돈·일: 도움받는 날, 새 제안 검토 좋음<br>사람: 윗사람·멘토와 연결<br>조심: 기대만으로 결정 금지',편인:'돈·일: 아이디어가 돈으로 이어질 수 있음<br>사람: 부드럽게 설득하면 통함<br>조심: 우유부단',겁재:'돈·일: 경쟁·지출 늘기 쉬움<br>사람: 동료와 부딪히기 쉬움<br>조심: 충동 결제·과속',비견:'돈·일: 내 방식대로 밀기 좋음<br>사람: 솔직함이 통함<br>조심: 고집',상관:'돈·일: 말·글·발표에 강함<br>사람: 직설이 상처 될 수 있음<br>조심: 계약 문구',식신:'돈·일: 여유·먹는 복, 실속 챙기기<br>사람: 편한 모임 좋음<br>조심: 과식·나태',정재:'돈·일: 정재, 돈 흐름 안정<br>사람: 약속 지키면 신뢰 상승<br>조심: 인색해 보이기',편재:'돈·일: 편재, 기회·변동수<br>사람: 새 인연 가능<br>조심: 투기·과욕',정관:'돈·일: 책임·평가받는 날<br>사람: 윗사람 눈치·보고 중요<br>조심: 실수 숨기기',편관:'돈·일: 압박·긴장, 건강 챙기기<br>사람: 강한 상대와 충돌 주의<br>조심: 과로·혈압'};
 function sajuDetail(key){const base=new Date('2026-12-08T00:00:00'),d=new Date(key+'T00:00:00');const diff=Math.round((d-base)/86400000);const si=((2+diff)%10+10)%10;return DAY_DETAIL[sipsinOf(si)]}
 function setTheme(d){document.body.classList.toggle('dark',!!d);document.getElementById('sunBtn').style.background=d?'transparent':'#fff';document.getElementById('moonBtn').style.background=d?'#fff':'transparent';try{localStorage.setItem('mycal-theme',d?'dark':'light')}catch(e){}}
-function restoreTheme(){try{const t=localStorage.getItem('mycal-theme');if(t==='dark'||t==='light')setTheme(t==='dark')}catch(e){}}
+function restoreTheme(){try{const t=localStorage.getItem('mycal-theme');setTheme(t!=='light')}catch(e){setTheme(true)}}
 restoreTheme();
 
 const EMPTY_FACE='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9aa3ad" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="8.6" cy="10" r=".9" fill="#9aa3ad" stroke="none"/><circle cx="15.4" cy="10" r=".9" fill="#9aa3ad" stroke="none"/><path d="M8 14.2c1.1 1.5 2.5 2.2 4 2.2s2.9-.7 4-2.2" stroke-linecap="round"/></svg>';
