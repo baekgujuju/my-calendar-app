@@ -726,7 +726,6 @@ const CAKE='<svg width="14" height="14" viewBox="0 0 24 24" style="vertical-alig
 function stk(x){return x==='cake1'?CAKE:(x||'')}
 
 const STEMS=['갑','을','병','정','무','기','경','신','임','계'],BR=['자','축','인','묘','진','사','오','미','신','유','술','해'];
-const SIPSIN={갑:'정인 · 목 기운, 용신 도움',을:'편인 · 목 기운, 용신 도움',병:'겁재 · 경쟁·지출 주의',정:'비견 · 내 방식대로',무:'상관 · 표현·말조심',기:'식신 · 여유·먹는 복',경:'정재 · 돈·실속',신:'편재 · 기회·변동',임:'정관 · 책임·평가',계:'편관 · 압박·건강'};
 
 const ELEM=['목','화','토','금','수'];
 function birthData(){try{const b=JSON.parse(localStorage.getItem('mycal-birth'));return (b&&/^\d{4}-\d{2}-\d{2}$/.test(b.date))?b:null}catch(e){return null}}
@@ -753,15 +752,15 @@ function elemCounts(pillars){const c={목:0,화:0,토:0,금:0,수:0};
  pillars.forEach(function(pil){if(!pil)return;c[ELEM[Math.floor(STEMS.indexOf(pil[0])/2)]]++;c[BR_ELEM2[pil[1]]]++});return c}
 function sajuProfile(){const b=birthData();
  if(!b)return {id:'ceo',name:'대표님',pillars:['경신','을유','정미','을사'],pillarNames:['연주','월주','일주','시주'],
-  stem:'정',elem:'화',yong:'목',hee:'화',gisin:'금',gu:'토',
-  structure:'월주 을유·시주 을사로 을목 인성이 두 자리에서 정화를 생하고, 시지 사화가 힘을 보태며, 일지 미토가 식신으로 설기하는 구조',
-  buffer:'을목 인성이 두 자리라 금 기운이 와도 완충이 됩니다',
-  weakPoint:'연주 경신·월주 을유의 금 재성이 강해 돈·현실 압박이 커지기 쉬운 자리'};
+  stem:'정',elem:'화',yong:'균형 잡기: 휴식·배움·새 계획으로 리듬을 만들면 안정됩니다.',hee:'화',gisin:'금',gu:'토',
+  structure:'배우고 준비한 것을 바탕으로 버티는 힘이 두 군데에서 받쳐 주고, 스스로 실행하는 힘도 함께 있는 편',
+  buffer:'배움·문서·전문가 조언을 거치면 흔들림을 줄일 수 있습니다',
+  weakPoint:'돈·현실 압박이 커지기 쉬운 편'};
  if(b.preset==='wife')return {id:'wife',name:'사모님',pillars:['신미','정유','정유','갑진'],pillarNames:['연주','월주','일주','시주'],
-  stem:'정',elem:'화',yong:'목',hee:'화',gisin:'금',gu:'토',
-  structure:'연주 신미·월주 정유·일주 정유로 유금 편재가 월지·일지에 겹치고, 시주 갑진의 갑목 정인 하나가 정화를 생하는 버팀목인 구조',
-  buffer:'시주 갑목 정인 하나가 버팀목이라 목 기운이 들어올 때 체감이 큽니다',
-  weakPoint:'월지·일지 유금 편재가 겹쳐 돈·책임 압박이 몸으로 바로 닿기 쉬운 자리'};
+  stem:'정',elem:'화',yong:'균형 잡기: 휴식·배움·새 계획으로 리듬을 만들면 안정됩니다.',hee:'화',gisin:'금',gu:'토',
+  structure:'돈과 책임이 생활 가까이에서 크게 느껴지고, 마음의 버팀목 하나가 중심을 잡아 주는 편',
+  buffer:'쉬고 배우며 마음을 다잡을 때 회복이 빠릅니다',
+  weakPoint:'돈·책임 압박이 몸의 피로로 바로 닿기 쉬운 편'};
  const bp=birthPillars();const L=solarToLunar(b.date);
  const yStem=((L.y-4)%10+10)%10,yBr=((L.y-4)%12+12)%12;
  const pillars=[STEMS[yStem]+BR[yBr],bp.month,bp.day,hourPillar(dayStemIdx(b.date),b.time)];
@@ -770,53 +769,53 @@ function sajuProfile(){const b=birthData();
  let gisin=ELEM[0],mx=-1;ELEM.forEach(function(e){if(e!==yong&&e!==ELEM[me]&&c[e]>mx){mx=c[e];gisin=e}});
  return {id:'custom',name:'입력 정보',pillars:pillars,pillarNames:['연주','월주','일주','시주'],
   stem:bp.stem,elem:bp.elem,yong:yong,hee:ELEM[me],gisin:gisin,gu:ELEM[(me+1)%5],
-  structure:pillars.filter(Boolean).join(' · ')+' 원국에서 '+gisin+' 기운이 '+c[gisin]+'자리로 가장 두드러지는 구조',
-  buffer:yong+' 기운이 일간 '+bp.stem+'('+bp.elem+')을 생해 주는 자리',
-  weakPoint:gisin+' 기운이 원국에서 가장 강해 과해지기 쉬운 자리'}}
-function branchRelations(inBr){const pr=sajuProfile();const out=[];
+  structure:'한쪽으로 쏠린 힘이 있어 그쪽이 과해지기 쉬운 편',
+  buffer:'쉬고 배우는 시간이 균형을 잡아 줍니다',
+  weakPoint:'한쪽으로 쏠린 힘이 과해지기 쉬운 편'}}
+function branchRelations(inBr){const pr=sajuProfile();const out=[];const AREAS=['윗사람·기반','일·사회','몸·배우자','자녀·앞으로의 계획'];
  pr.pillars.forEach(function(pil,i){if(!pil)return;const br=pil[1];
-  if(HAP6[br]===inBr)out.push(pr.pillarNames[i]+' '+pil+'의 '+br+'와(과) 육합');
-  if(CHUNG[br]===inBr)out.push(pr.pillarNames[i]+' '+pil+'의 '+br+'와(과) 충')});
- return out}
+  if(HAP6[br]===inBr)out.push(AREAS[i]+' 쪽에서 잘 맞는 흐름');
+  if(CHUNG[br]===inBr)out.push(AREAS[i]+' 쪽에서 부딪히는 흐름')});
+ return out.filter(function(v,i){return out.indexOf(v)===i})}
 function profileOverlay(inStem,inBr){const pr=sajuProfile();
  const se=ELEM[Math.floor(STEMS.indexOf(inStem)/2)],be=BR_ELEM2[inBr];
  const rel=branchRelations(inBr);
  let verdict;
- if(se===pr.yong||be===pr.yong)verdict='용신 '+pr.yong+' 기운이 들어오는 운이라 '+pr.buffer+'.';
- else if(se===pr.gisin&&be===pr.gisin)verdict='기신 '+pr.gisin+' 기운이 천간·지지에 함께 강해지는 운이라, '+pr.weakPoint+'가 자극됩니다. 무리한 확장·지출·과로를 줄이는 쪽이 안전합니다.';
- else if(se===pr.gisin||be===pr.gisin)verdict='기신 '+pr.gisin+' 기운이 한쪽으로 들어와 '+pr.weakPoint+'를 건드립니다. 결정 속도를 늦추고 몸 상태를 먼저 보세요.';
- else if(se===pr.hee||be===pr.hee)verdict='희신 '+pr.hee+' 기운이 일간 '+pr.stem+'('+pr.elem+')의 힘을 보태는 운입니다.';
- else verdict=se+'·'+be+' 기운이 원국과 만나 흐름을 바꾸는 운입니다.';
- const relTxt=rel.length?' 지지 관계로는 '+rel.join(', ')+'이(가) 생겨, 그 기둥이 맡은 영역(연주=윗사람·기반, 월주=일·사회, 일주=몸·배우자, 시주=자녀·말년 계획)에서 변화가 드러나기 쉽습니다.':'';
- return '원국 반영('+pr.pillars.filter(Boolean).join(' · ')+'): '+pr.structure+'입니다. '+verdict+relTxt}
+ if(se===pr.yong||be===pr.yong)verdict='힘이 되는 흐름이 들어오는 때라 '+pr.buffer+'.';
+ else if(se===pr.gisin&&be===pr.gisin)verdict='부담이 되는 흐름이 강해지는 때라, '+pr.weakPoint+'이 자극됩니다. 무리한 확장·지출·과로를 줄이는 쪽이 안전합니다.';
+ else if(se===pr.gisin||be===pr.gisin)verdict='부담이 되는 흐름이 한쪽으로 들어와 '+pr.weakPoint+'을 건드립니다. 결정 속도를 늦추고 몸 상태를 먼저 보세요.';
+ else if(se===pr.hee||be===pr.hee)verdict='스스로 힘을 내기 좋은 흐름입니다.';
+ else verdict='흐름이 바뀌는 때입니다. 평소와 다른 선택지가 보일 수 있습니다.';
+ const relTxt=rel.length?' 특히 '+rel.join(', ')+'이 생겨 그쪽에서 변화가 드러나기 쉽습니다.':'';
+ return pr.structure+'입니다. '+verdict+relTxt}
 function profileMoney(inStem,inBr){const pr=sajuProfile();
  const se=ELEM[Math.floor(STEMS.indexOf(inStem)/2)],be=BR_ELEM2[inBr];
  if(pr.id==='ceo')return (se==='금'||be==='금')
-  ?' 대표님 원국은 경신·을유의 금 재성이 이미 강해, 금이 더해지면 병원 비용·투자 변동 같은 현실 압박으로 나타나기 쉽습니다. 다만 을목 인성이 완충하니 공부·문서·전문가 조언을 거친 결정은 버틸 수 있습니다.'
-  :' 대표님 원국은 을목 인성이 월·시주에 있어, 배우고 준비한 일이 돈으로 이어지는 통로가 열려 있습니다. 사화 시지가 실행력을 보태니 계획한 일을 미루지 않는 편이 좋습니다.';
+  ?' 대표님은 돈·현실 압박이 원래 크게 느껴지는 편이라, 이런 흐름에서는 병원 비용·투자 변동 같은 현실 부담으로 나타나기 쉽습니다. 다만 공부·문서·전문가 조언을 거친 결정은 버틸 수 있습니다.'
+  :' 대표님은 배우고 준비한 일이 돈으로 이어지는 통로가 열려 있습니다. 실행력이 받쳐 주니 계획한 일을 미루지 않는 편이 좋습니다.';
  if(pr.id==='wife')return (se==='금'||be==='금')
-  ?' 사모님 원국은 월지·일지 유금 편재가 겹쳐, 금이 더해지면 돈 걱정·책임감이 몸의 피로로 바로 이어지기 쉽습니다. 큰 지출·보증·남의 돈 문제는 이 운에 결정하지 않는 편이 안전합니다.'
-  :' 사모님 원국은 시주 갑진의 갑목 정인이 버팀목이라, 목·화 기운이 들어오면 마음이 안정되고 도움받는 흐름이 생깁니다. 진토가 유금을 생하는 구조라 실속을 챙기는 감각도 살아납니다.';
- return ' 원국에서 '+pr.gisin+' 기운이 가장 강하므로, 그 기운이 더해지는 운에는 지출과 결정을 보수적으로 잡는 편이 좋습니다.'}
+  ?' 사모님은 돈 걱정·책임감이 몸의 피로로 바로 이어지기 쉽습니다. 큰 지출·보증·남의 돈 문제는 이 흐름에 결정하지 않는 편이 안전합니다.'
+  :' 사모님은 마음의 버팀목이 있어, 쉬고 배우는 흐름이 들어오면 마음이 안정되고 도움받는 일이 생깁니다. 실속을 챙기는 감각도 살아납니다.';
+ return ' 한쪽으로 쏠린 힘이 더해지는 때에는 지출과 결정을 보수적으로 잡는 편이 좋습니다.'}
 function profilePeople(inStem,inBr){const pr=sajuProfile();const rel=branchRelations(inBr);
- if(pr.id==='ceo')return ' 대표님은 을목 인성이 두 자리라 윗사람·스승·전문가의 도움이 관계의 열쇠입니다.'+(rel.length?' 이번 운의 지지 관계('+rel.join(', ')+')가 닿는 영역의 사람과 먼저 조율하세요.':'');
- if(pr.id==='wife')return ' 사모님은 정유 일주라 배우자 자리에 편재가 있어, 돈·생활 문제를 투명하게 나눌 때 관계가 편해집니다.'+(rel.length?' 이번 운의 지지 관계('+rel.join(', ')+')가 닿는 영역의 사람과 먼저 조율하세요.':'');
- return rel.length?' 지지 관계('+rel.join(', ')+')가 닿는 영역의 사람과 먼저 조율하세요.':''}
+ if(pr.id==='ceo')return ' 대표님은 윗사람·스승·전문가의 도움이 관계의 열쇠입니다.'+(rel.length?' 특히 '+rel.join(', ')+'이 닿는 쪽 사람과 먼저 조율하세요.':'');
+ if(pr.id==='wife')return ' 사모님은 돈·생활 문제를 투명하게 나눌 때 관계가 편해집니다.'+(rel.length?' 특히 '+rel.join(', ')+'이 닿는 쪽 사람과 먼저 조율하세요.':'');
+ return rel.length?' 특히 '+rel.join(', ')+'이 닿는 쪽 사람과 먼저 조율하세요.':''}
 function profileYong(inStem,inBr){const pr=sajuProfile();
  const se=ELEM[Math.floor(STEMS.indexOf(inStem)/2)],be=BR_ELEM2[inBr];
- const hit=(se===pr.yong||be===pr.yong)?'용신 '+pr.yong+'이(가) 들어와 살아나는 운입니다.'
-  :(se===pr.gisin||be===pr.gisin)?'기신 '+pr.gisin+'이(가) 들어와 용신 '+pr.yong+'을(를) 누르는 운입니다. '+pr.yong+' 기운(휴식·배움·자연·새 계획)으로 균형을 잡으세요.'
-  :'용신 '+pr.yong+'이(가) 직접 들어오지는 않지만, 희신 '+pr.hee+' 기운으로 리듬을 만들 수 있는 운입니다.';
- return pr.name+' 원국 '+pr.pillars.filter(Boolean).join(' · ')+' 기준, 용신은 '+pr.yong+', 기신은 '+pr.gisin+'입니다. '+hit+' '+pr.buffer+'.'}
+ const hit=(se===pr.yong||be===pr.yong)?'힘이 되는 흐름이 들어와 살아나는 때입니다.'
+  :(se===pr.gisin||be===pr.gisin)?'부담이 되는 흐름이 들어와 힘을 누르는 때입니다. 휴식·배움·자연·새 계획으로 균형을 잡으세요.'
+  :'힘이 되는 흐름이 직접 닿지는 않지만, 스스로 리듬을 만들면 안정되는 때입니다.';
+ return hit+' '+pr.buffer+'.'}
 
 function updateBirthInfo(){const el=document.getElementById('birthInfo');if(!el)return;const bp=birthPillars();const b=birthData();
  const mode=!b?'ceo':(b.preset==='wife'?'wife':'custom');
  const btns={ceo:'birthCeoBtn',wife:'birthWifeBtn',custom:'birthApplyBtn'};
  Object.keys(btns).forEach(k=>{const x=document.getElementById(btns[k]);if(x)x.classList.toggle('on',k===mode)});
- if(!bp){el.className='';el.innerHTML='대표님 사주기준 :<br>연주 경신 · 월주 을유 · 일주 정미 · 시주 을사<br>일간 <b>정(화)</b> · 용신 목 · 희신 화 · 기신 금<br>운수는 연주·월주·일주·시주와 용신·기신까지 반영해 계산합니다.';return}
+ if(!bp){el.className='';el.innerHTML='대표님 사주기준 :<br>운수는 이 기준으로 계산합니다.';return}
  el.className='';
- if(b&&b.preset==='wife'){el.innerHTML='사모님 사주기준 :<br>신미생 음력 8월 17일 진시 (양력 1991-09-24)<br>연주 신미 · 월주 정유 · 일주 정유 · 시주 갑진<br>일간 <b>정(화)</b> · 용신 목 · 희신 화 · 기신 금<br>운수는 연주·월주·일주·시주와 용신·기신까지 반영해 계산합니다.';return}
- const pr=sajuProfile();el.innerHTML='입력 정보 사주기준 :<br>'+pr.pillarNames.map(function(n,i){return pr.pillars[i]?n+' '+pr.pillars[i]:''}).filter(Boolean).join(' · ')+'<br>일간 <b>'+bp.stem+'('+bp.elem+')</b> · 용신 '+pr.yong+' · 기신 '+pr.gisin+'<br>운수는 연주·월주·일주·시주와 용신·기신까지 반영해 계산합니다.'}
+ if(b&&b.preset==='wife'){el.innerHTML='사모님 사주기준 :<br>신미생 음력 8월 17일 진시 (양력 1991-09-24)<br>운수는 이 기준으로 계산합니다.';return}
+ el.innerHTML='입력 정보 사주기준 :<br>운수는 이 기준으로 계산합니다.'}
 function applyWifeBirth(){try{localStorage.setItem('mycal-birth',JSON.stringify({date:'1991-09-24',time:'08:00',preset:'wife'}))}catch(e){}
  document.getElementById('birthDate').value='';document.getElementById('birthTime').value='';
  updateBirthInfo();render();
@@ -835,19 +834,20 @@ function restoreBirth(){let b=birthData();if(b&&b.preset==='wife'&&b.date!=='199
 function sajuLine(key){const base=new Date('2026-12-08T00:00:00'),d=new Date(key+'T00:00:00');
  const diff=Math.round((d-base)/86400000);const si=((2+diff)%10+10)%10,bi=((4+diff)%12+12)%12;
  const sp=sipsinOf(si);const pr=sajuProfile();const se=ELEM[Math.floor(si/2)],be=BR_ELEM2[BR[bi]];
- const help=(se===pr.yong||be===pr.yong)?' · 용신 '+pr.yong+' 도움':(se===pr.gisin||be===pr.gisin)?' · 기신 '+pr.gisin+' 주의':' · '+se+' 기운';
- return STEMS[si]+BR[bi]+'일 · '+sp+help+' · '+pr.name+' 원국 반영'}
+ const HEAD={정인:'도움받기 좋은 날',편인:'아이디어가 살아나는 날',겁재:'경쟁·지출 조심할 날',비견:'내 방식대로 밀기 좋은 날',상관:'말·표현에 강한 날',식신:'여유와 실속의 날',정재:'돈 흐름이 안정되는 날',편재:'기회와 변동이 오는 날',정관:'책임과 평가의 날',편관:'압박 속 건강 챙길 날'};
+ const help=(se===pr.yong||be===pr.yong)?' · 힘이 되는 흐름':(se===pr.gisin||be===pr.gisin)?' · 부담 조심':'';
+ return HEAD[sp]+help+' · '+pr.name+' 기준'}
 const MONTH_DETAIL={
-정인:{flow:'정인월입니다. 윗사람·문서·자격·공부 쪽에서 도움이 들어오기 쉬운 달로, 새 일을 벌이기보다 기반을 갖추고 인정받는 쪽이 유리합니다.',money:'돈·일: 직접 뛰는 수익보다 계약·승인·소개를 통한 흐름이 강합니다. 병원 운영에서는 인력·장비·제도 정비처럼 오래 가는 결정에 좋고, 투자에서는 공부한 종목만 차분히 담는 편이 낫습니다.',people:'사람: 멘토·선배·전문가와 연결되면 일이 풀립니다. 아랫사람에게는 가르치고 맡기는 방식이 통합니다.',care:'조심: 도움받을 것을 기대만 하고 결정을 미루지 마세요. 문서의 작은 조항을 놓치기 쉽습니다.',yong:'용신 목 도움: 목 기운이 들어와 용신이 살아나는 달입니다. 몸과 마음의 회복, 새 계획의 싹을 틔우기에 좋습니다.'},
-편인:{flow:'편인월입니다. 아이디어와 직관이 살아나고, 남과 다른 방식으로 길이 열리는 달입니다. 다만 생각이 많아 실행이 늦어질 수 있습니다.',money:'돈·일: 기획·연구·새 사업 구상에 강합니다. 투자에서는 남들이 보지 못한 기회를 포착할 수 있으나, 검증 없이 크게 들어가면 흔들립니다.',people:'사람: 부드럽게 설득하면 통하고, 예술·기술 쪽 사람과 인연이 생기기 쉽습니다.',care:'조심: 우유부단과 과한 걱정입니다. 결정 기한을 정해 두세요.',yong:'용신 목 도움: 목 기운이 용신을 도와 컨디션과 판단이 맑아지는 달입니다. 산책·독서·새 공부가 약이 됩니다.'},
-겁재:{flow:'겁재월입니다. 경쟁과 지출이 늘기 쉽고, 내 몫을 지키는 싸움이 생기기 쉬운 달입니다. 속도를 줄이고 방어에 집중하세요.',money:'돈·일: 동업·공동 투자·보증은 피하는 편이 낫습니다. 병원에서는 경쟁 병원 동향과 비용 누수를 점검하기 좋습니다.',people:'사람: 동료·형제·경쟁자와 부딪히기 쉽습니다. 자존심 싸움으로 번지지 않게 한 발 물러서세요.',care:'조심: 충동 결제, 과속, 무리한 확장입니다. 큰 지출은 하루 묵혀 결정하세요.',yong:'용신 목 도움: 목 기운이 약해지는 달이라 체력 소모가 큽니다. 수면과 휴식을 먼저 챙기면 손실을 줄일 수 있습니다.'},
-비견:{flow:'비견월입니다. 내 방식대로 밀고 나가기 좋고, 주체성이 강해지는 달입니다. 혼자 결정하는 일에 힘이 실립니다.',money:'돈·일: 내 판단으로 시작한 일이 성과를 내기 쉽습니다. 다만 남과 나눠야 할 몫까지 욕심내면 분쟁이 생깁니다.',people:'사람: 솔직함이 통하지만 고집으로 보일 수 있습니다. 가까운 사람일수록 말을 부드럽게 하세요.',care:'조심: 고집과 독단입니다. 반대 의견을 한 번은 끝까지 들어보세요.',yong:'용신 목 도움: 목의 도움이 직접 닿지 않는 달이라, 스스로 리듬을 만드는 것이 중요합니다. 규칙적인 운동이 좋습니다.'},
-상관:{flow:'상관월입니다. 말·글·표현·발표에 강해지는 달로, 밖으로 드러나는 활동이 성과를 만듭니다.',money:'돈·일: 홍보·강의·협상·새 제안에 유리합니다. 병원에서는 대외 활동과 환자 커뮤니케이션 개선에 좋습니다. 투자에서는 뉴스에 흔들려 매매가 잦아지기 쉽습니다.',people:'사람: 직설적인 말이 상처가 될 수 있습니다. 특히 윗사람·기관과의 마찰을 조심하세요.',care:'조심: 계약 문구와 말실수입니다. 중요한 문서는 한 번 더 읽고 보내세요.',yong:'용신 목 도움: 목 기운이 토를 눌러 주는 구조라, 계획을 세우고 틀을 잡으면 성과가 단단해집니다.'},
-식신:{flow:'식신월입니다. 여유와 먹는 복이 있고, 실속을 챙기며 꾸준히 쌓아 가는 달입니다. 무리하지 않아도 흐름이 안정됩니다.',money:'돈·일: 꾸준한 매출·임대·배당처럼 반복 수입이 안정됩니다. 새 확장보다 기존 수익 구조를 다듬기 좋습니다.',people:'사람: 편한 모임과 가족 시간이 회복을 줍니다. 아랫사람을 챙기면 신뢰가 쌓입니다.',care:'조심: 과식·나태·체중 증가입니다. 건강검진 일정을 챙기세요.',yong:'용신 목 도움: 목이 토를 다스려 과함을 줄여 줍니다. 식단과 생활 리듬을 정돈하면 운이 더 좋아집니다.'},
-정재:{flow:'정재월입니다. 돈 흐름이 안정되고, 약속과 신용이 재산이 되는 달입니다. 현실적인 계산이 잘 맞는 시기입니다.',money:'돈·일: 수금·정산·계약 마무리에 좋습니다. 투자에서는 우량주·현금 비중 관리처럼 지키는 전략이 유리합니다.',people:'사람: 약속을 지키면 신뢰가 크게 오릅니다. 배우자·파트너와의 돈 이야기는 투명하게 하세요.',care:'조심: 인색해 보이거나 작은 돈에 집착하는 모습입니다. 쓸 곳에는 확실히 쓰세요.',yong:'용신 목 도움: 금 기운이 목을 치는 달이라 피로가 쌓이기 쉽습니다. 무리한 일정은 줄이고 회복 시간을 확보하세요.'},
-편재:{flow:'편재월입니다. 기회와 변동수가 함께 오는 달로, 돈이 움직이는 폭이 커집니다. 기회를 잡되 욕심을 경계하세요.',money:'돈·일: 새 거래·투자 기회가 보이기 쉽습니다. 분산하고 손절 기준을 먼저 정하면 변동이 기회가 됩니다. 병원에서는 비급여·신규 프로그램 같은 변동성 있는 수익을 점검하기 좋습니다.',people:'사람: 새 인연과 거래처가 생기기 쉽습니다. 다만 돈이 얽힌 약속은 문서로 남기세요.',care:'조심: 투기·과욕·보증입니다. 한 번에 크게 베팅하지 마세요.',yong:'용신 목 도움: 금이 강해 용신 목이 눌리는 달입니다. 결정 전 하루 쉬어 가고, 몸의 신호를 무시하지 마세요.'},
-정관:{flow:'정관월입니다. 책임과 평가를 받는 달로, 조직 안에서 위치가 드러나고 인정받을 기회가 옵니다.',money:'돈·일: 공식적인 일·인허가·평가·보고에 강합니다. 병원 운영에서는 규정·심사·평가 대비를 해 두면 유리합니다.',people:'사람: 윗사람·기관과의 관계가 중요합니다. 보고는 빠르고 정확하게 하세요.',care:'조심: 실수를 숨기거나 체면을 세우려 무리하는 것입니다. 솔직한 보고가 오히려 신뢰를 줍니다.',yong:'용신 목 도움: 수 기운이 목을 생해 주는 달이라, 배우고 준비한 만큼 다음 달로 이어지는 힘이 생깁니다.'},
-편관:{flow:'편관월입니다. 압박과 긴장이 있지만, 그만큼 단련되고 권한이 커질 수 있는 달입니다. 건강 관리가 최우선입니다.',money:'돈·일: 어려운 과제·위기 대응에서 실력이 드러납니다. 무리한 투자보다 현금과 안전자산을 지키는 편이 낫습니다.',people:'사람: 강한 상대·기관과 충돌하기 쉽습니다. 정면 대결보다 절차와 기록으로 대응하세요.',care:'조심: 과로·혈압·수면 부족입니다. 몸이 보내는 신호를 미루지 마세요.',yong:'용신 목 도움: 수가 목을 도와 압박 속에서도 회복력이 생깁니다. 쉬는 날을 미리 정해 두면 달 전체가 안정됩니다.'}};
+정인:{flow:'윗사람·문서·자격·공부 쪽에서 도움이 들어오기 쉬운 달로, 새 일을 벌이기보다 기반을 갖추고 인정받는 쪽이 유리합니다.',money:'돈·일: 직접 뛰는 수익보다 계약·승인·소개를 통한 흐름이 강합니다. 병원 운영에서는 인력·장비·제도 정비처럼 오래 가는 결정에 좋고, 투자에서는 공부한 종목만 차분히 담는 편이 낫습니다.',people:'사람: 멘토·선배·전문가와 연결되면 일이 풀립니다. 아랫사람에게는 가르치고 맡기는 방식이 통합니다.',care:'조심: 도움받을 것을 기대만 하고 결정을 미루지 마세요. 문서의 작은 조항을 놓치기 쉽습니다.',yong:'균형 잡기: 휴식·배움·새 계획으로 리듬을 만들면 안정됩니다.'},
+편인:{flow:'아이디어와 직관이 살아나고, 남과 다른 방식으로 길이 열리는 달입니다. 다만 생각이 많아 실행이 늦어질 수 있습니다.',money:'돈·일: 기획·연구·새 사업 구상에 강합니다. 투자에서는 남들이 보지 못한 기회를 포착할 수 있으나, 검증 없이 크게 들어가면 흔들립니다.',people:'사람: 부드럽게 설득하면 통하고, 예술·기술 쪽 사람과 인연이 생기기 쉽습니다.',care:'조심: 우유부단과 과한 걱정입니다. 결정 기한을 정해 두세요.',yong:'균형 잡기: 휴식·배움·새 계획으로 리듬을 만들면 안정됩니다.'},
+겁재:{flow:'경쟁과 지출이 늘기 쉽고, 내 몫을 지키는 싸움이 생기기 쉬운 달입니다. 속도를 줄이고 방어에 집중하세요.',money:'돈·일: 동업·공동 투자·보증은 피하는 편이 낫습니다. 병원에서는 경쟁 병원 동향과 비용 누수를 점검하기 좋습니다.',people:'사람: 동료·형제·경쟁자와 부딪히기 쉽습니다. 자존심 싸움으로 번지지 않게 한 발 물러서세요.',care:'조심: 충동 결제, 과속, 무리한 확장입니다. 큰 지출은 하루 묵혀 결정하세요.',yong:'균형 잡기: 휴식·배움·새 계획으로 리듬을 만들면 안정됩니다.'},
+비견:{flow:'내 방식대로 밀고 나가기 좋고, 주체성이 강해지는 달입니다. 혼자 결정하는 일에 힘이 실립니다.',money:'돈·일: 내 판단으로 시작한 일이 성과를 내기 쉽습니다. 다만 남과 나눠야 할 몫까지 욕심내면 분쟁이 생깁니다.',people:'사람: 솔직함이 통하지만 고집으로 보일 수 있습니다. 가까운 사람일수록 말을 부드럽게 하세요.',care:'조심: 고집과 독단입니다. 반대 의견을 한 번은 끝까지 들어보세요.',yong:'균형 잡기: 휴식·배움·새 계획으로 리듬을 만들면 안정됩니다.'},
+상관:{flow:'말·글·표현·발표에 강해지는 달로, 밖으로 드러나는 활동이 성과를 만듭니다.',money:'돈·일: 홍보·강의·협상·새 제안에 유리합니다. 병원에서는 대외 활동과 환자 커뮤니케이션 개선에 좋습니다. 투자에서는 뉴스에 흔들려 매매가 잦아지기 쉽습니다.',people:'사람: 직설적인 말이 상처가 될 수 있습니다. 특히 윗사람·기관과의 마찰을 조심하세요.',care:'조심: 계약 문구와 말실수입니다. 중요한 문서는 한 번 더 읽고 보내세요.',yong:'균형 잡기: 휴식·배움·새 계획으로 리듬을 만들면 안정됩니다.'},
+식신:{flow:'여유와 먹는 복이 있고, 실속을 챙기며 꾸준히 쌓아 가는 달입니다. 무리하지 않아도 흐름이 안정됩니다.',money:'돈·일: 꾸준한 매출·임대·배당처럼 반복 수입이 안정됩니다. 새 확장보다 기존 수익 구조를 다듬기 좋습니다.',people:'사람: 편한 모임과 가족 시간이 회복을 줍니다. 아랫사람을 챙기면 신뢰가 쌓입니다.',care:'조심: 과식·나태·체중 증가입니다. 건강검진 일정을 챙기세요.',yong:'균형 잡기: 휴식·배움·새 계획으로 리듬을 만들면 안정됩니다.'},
+정재:{flow:'돈 흐름이 안정되고, 약속과 신용이 재산이 되는 달입니다. 현실적인 계산이 잘 맞는 시기입니다.',money:'돈·일: 수금·정산·계약 마무리에 좋습니다. 투자에서는 우량주·현금 비중 관리처럼 지키는 전략이 유리합니다.',people:'사람: 약속을 지키면 신뢰가 크게 오릅니다. 배우자·파트너와의 돈 이야기는 투명하게 하세요.',care:'조심: 인색해 보이거나 작은 돈에 집착하는 모습입니다. 쓸 곳에는 확실히 쓰세요.',yong:'균형 잡기: 휴식·배움·새 계획으로 리듬을 만들면 안정됩니다.'},
+편재:{flow:'기회와 변동수가 함께 오는 달로, 돈이 움직이는 폭이 커집니다. 기회를 잡되 욕심을 경계하세요.',money:'돈·일: 새 거래·투자 기회가 보이기 쉽습니다. 분산하고 손절 기준을 먼저 정하면 변동이 기회가 됩니다. 병원에서는 비급여·신규 프로그램 같은 변동성 있는 수익을 점검하기 좋습니다.',people:'사람: 새 인연과 거래처가 생기기 쉽습니다. 다만 돈이 얽힌 약속은 문서로 남기세요.',care:'조심: 투기·과욕·보증입니다. 한 번에 크게 베팅하지 마세요.',yong:'균형 잡기: 휴식·배움·새 계획으로 리듬을 만들면 안정됩니다.'},
+정관:{flow:'책임과 평가를 받는 달로, 조직 안에서 위치가 드러나고 인정받을 기회가 옵니다.',money:'돈·일: 공식적인 일·인허가·평가·보고에 강합니다. 병원 운영에서는 규정·심사·평가 대비를 해 두면 유리합니다.',people:'사람: 윗사람·기관과의 관계가 중요합니다. 보고는 빠르고 정확하게 하세요.',care:'조심: 실수를 숨기거나 체면을 세우려 무리하는 것입니다. 솔직한 보고가 오히려 신뢰를 줍니다.',yong:'균형 잡기: 휴식·배움·새 계획으로 리듬을 만들면 안정됩니다.'},
+편관:{flow:'압박과 긴장이 있지만, 그만큼 단련되고 권한이 커질 수 있는 달입니다. 건강 관리가 최우선입니다.',money:'돈·일: 어려운 과제·위기 대응에서 실력이 드러납니다. 무리한 투자보다 현금과 안전자산을 지키는 편이 낫습니다.',people:'사람: 강한 상대·기관과 충돌하기 쉽습니다. 정면 대결보다 절차와 기록으로 대응하세요.',care:'조심: 과로·혈압·수면 부족입니다. 몸이 보내는 신호를 미루지 마세요.',yong:'균형 잡기: 휴식·배움·새 계획으로 리듬을 만들면 안정됩니다.'}};
 const BR_ELEM={자:'수',축:'토',인:'목',묘:'목',진:'토',사:'화',오:'화',미:'토',신:'금',유:'금',술:'토',해:'수'};
 function lunarMonthPillar(L){const branchIdx=(L.m+1)%12;const br=BR[branchIdx];
  const yearStem=((L.y-4)%10+10)%10;const inStem=[2,4,6,8,0][yearStem%5];
@@ -860,19 +860,19 @@ function toggleMonthFortune(){const el=document.getElementById('monthFortune');
   const id=L.y+'-'+L.m+'-'+(L.leap?1:0);
   if(!g||g.id!==id){g={id:id,L:L,from:d,to:d};groups.push(g)}else g.to=d}
  const _pr=sajuProfile();
- let html='<button class="mf-close" onclick="toggleMonthFortune()" aria-label="닫기">✕</button><div class="mf-title">🔮 '+(mo+1)+'월 운수 <span style="font-size:12px;font-weight:600;opacity:.75">('+_pr.name+' 원국 '+_pr.pillars.filter(Boolean).join(' · ')+' · 용신 '+_pr.yong+' · 기신 '+_pr.gisin+')</span></div>';
+ let html='<button class="mf-close" onclick="toggleMonthFortune()" aria-label="닫기">✕</button><div class="mf-title">🔮 '+(mo+1)+'월 운수 <span style="font-size:12px;font-weight:600;opacity:.75">('+_pr.name+' 기준)</span></div>';
  groups.forEach(function(gr){const pil=lunarMonthPillar(gr.L);const sp=sipsinOf(STEMS.indexOf(pil[0]));const det=MONTH_DETAIL[sp];
-  html+='<section class="mf-month"><div class="mf-head">음력 '+(gr.L.leap?'윤':'')+gr.L.m+'월 · '+pil+'월 ('+sp+')</div>'
-  +'<div class="mf-range">양력 '+(mo+1)+'월 '+gr.from+'일 ~ '+(mo+1)+'월 '+gr.to+'일 · '+pil[1]+'('+BR_ELEM[pil[1]]+') 기운</div>'
+  html+='<section class="mf-month"><div class="mf-head">음력 '+(gr.L.leap?'윤':'')+gr.L.m+'월</div>'
+  +'<div class="mf-range">양력 '+(mo+1)+'월 '+gr.from+'일 ~ '+(mo+1)+'월 '+gr.to+'일</div>'
   +'<div class="mf-sec">'+det.flow+' '+profileOverlay(pil[0],pil[1])+'</div>'
   +'<div class="mf-sec"><b>💰 돈·일</b>'+det.money.replace('돈·일: ','')+profileMoney(pil[0],pil[1])+'</div>'
   +'<div class="mf-sec"><b>🤝 사람</b>'+det.people.replace('사람: ','')+profilePeople(pil[0],pil[1])+'</div>'
   +'<div class="mf-sec"><b>⚠️ 조심</b>'+det.care.replace('조심: ','')+'</div>'
-  +'<div class="mf-sec"><b>🌿 용신·기신</b>'+profileYong(pil[0],pil[1])+'</div></section>'});
+  +'<div class="mf-sec"><b>🌿 균형 잡기</b>'+profileYong(pil[0],pil[1])+'</div></section>'});
  el.innerHTML=html;el.scrollTop=0;el.style.display='block'}
-const DAY_DETAIL={정인:'돈·일: 도움받는 날, 새 제안 검토 좋음<br>사람: 윗사람·멘토와 연결<br>조심: 기대만으로 결정 금지',편인:'돈·일: 아이디어가 돈으로 이어질 수 있음<br>사람: 부드럽게 설득하면 통함<br>조심: 우유부단',겁재:'돈·일: 경쟁·지출 늘기 쉬움<br>사람: 동료와 부딪히기 쉬움<br>조심: 충동 결제·과속',비견:'돈·일: 내 방식대로 밀기 좋음<br>사람: 솔직함이 통함<br>조심: 고집',상관:'돈·일: 말·글·발표에 강함<br>사람: 직설이 상처 될 수 있음<br>조심: 계약 문구',식신:'돈·일: 여유·먹는 복, 실속 챙기기<br>사람: 편한 모임 좋음<br>조심: 과식·나태',정재:'돈·일: 정재, 돈 흐름 안정<br>사람: 약속 지키면 신뢰 상승<br>조심: 인색해 보이기',편재:'돈·일: 편재, 기회·변동수<br>사람: 새 인연 가능<br>조심: 투기·과욕',정관:'돈·일: 책임·평가받는 날<br>사람: 윗사람 눈치·보고 중요<br>조심: 실수 숨기기',편관:'돈·일: 압박·긴장, 건강 챙기기<br>사람: 강한 상대와 충돌 주의<br>조심: 과로·혈압'};
+const DAY_DETAIL={정인:'돈·일: 도움받는 날, 새 제안 검토 좋음<br>사람: 윗사람·멘토와 연결<br>조심: 기대만으로 결정 금지',편인:'돈·일: 아이디어가 돈으로 이어질 수 있음<br>사람: 부드럽게 설득하면 통함<br>조심: 우유부단',겁재:'돈·일: 경쟁·지출 늘기 쉬움<br>사람: 동료와 부딪히기 쉬움<br>조심: 충동 결제·과속',비견:'돈·일: 내 방식대로 밀기 좋음<br>사람: 솔직함이 통함<br>조심: 고집',상관:'돈·일: 말·글·발표에 강함<br>사람: 직설이 상처 될 수 있음<br>조심: 계약 문구',식신:'돈·일: 여유·먹는 복, 실속 챙기기<br>사람: 편한 모임 좋음<br>조심: 과식·나태',정재:'돈·일: 돈 흐름 안정<br>사람: 약속 지키면 신뢰 상승<br>조심: 인색해 보이기',편재:'돈·일: 기회·변동수<br>사람: 새 인연 가능<br>조심: 투기·과욕',정관:'돈·일: 책임·평가받는 날<br>사람: 윗사람 눈치·보고 중요<br>조심: 실수 숨기기',편관:'돈·일: 압박·긴장, 건강 챙기기<br>사람: 강한 상대와 충돌 주의<br>조심: 과로·혈압'};
 function sajuDetail(key){const base=new Date('2026-12-08T00:00:00'),d=new Date(key+'T00:00:00');const diff=Math.round((d-base)/86400000);const si=((2+diff)%10+10)%10,bi=((4+diff)%12+12)%12;
- return DAY_DETAIL[sipsinOf(si)]+'<br>원국: '+profileOverlay(STEMS[si],BR[bi])+'<br>'+profileMoney(STEMS[si],BR[bi]).trim()}
+ return DAY_DETAIL[sipsinOf(si)]+'<br>해설: '+profileOverlay(STEMS[si],BR[bi])+'<br>'+profileMoney(STEMS[si],BR[bi]).trim()}
 function setTheme(d){document.body.classList.toggle('dark',!!d);document.getElementById('sunBtn').style.background=d?'transparent':'#fff';document.getElementById('moonBtn').style.background=d?'#fff':'transparent';try{localStorage.setItem('mycal-theme',d?'dark':'light')}catch(e){}}
 function restoreTheme(){try{const t=localStorage.getItem('mycal-theme');setTheme(t!=='light')}catch(e){setTheme(true)}}
 restoreTheme();
@@ -1163,7 +1163,7 @@ function render(){
  evs.forEach(e=>{const c=COLORS[e.c||0];const idx=events.indexOf(e);
   lh+='<div class="ev" onclick="openEdit('+idx+')"><div class="tm">'+(e.time||'종일')+'</div><div class="bar" style="background:'+c[1]+'"></div><div style="flex:1;min-width:0"><b>'+e.t+'</b><div class="m">'+(e.cal||'')+(e.end&&e.end!==e.d?' · '+e.d.slice(5)+'~'+e.end.slice(5):'')+(e.repeat?' · 반복':'')+(e.memo?' · '+esc(e.memo):'')+'</div>'+attachHTML(e)+'</div>'+(e.s?'<div class="stk">'+stk(e.s)+'</div>':'')+'</div>'});
  lh+='<div class="addrow" onclick="addType(\'일정\')"><span class="plus">+</span>이 날짜에 일정 추가</div>';
- document.getElementById('list').innerHTML=lh.replace('</div>','</div><div class="sajucard" style="cursor:pointer">🔮 '+sajuLine(sel)+'<div style="font-weight:400;font-size:12.5px;line-height:1.65;margin-top:3px">'+sajuDetail(sel)+'</div></div><div style="display:none;margin:0 0 8px;padding:8px 10px;font-size:12.5px;line-height:1.6;color:#444">이달은 경자월입니다. 금·수 기운이 강해 결정과 돈 흐름을 점검하기 좋고, 용신 목 기운이 약해 무리한 확장보다 정리가 낫습니다.</div>');
+ document.getElementById('list').innerHTML=lh.replace('</div>','</div><div class="sajucard" style="cursor:pointer">🔮 '+sajuLine(sel)+'<div style="font-weight:400;font-size:12.5px;line-height:1.65;margin-top:3px">'+sajuDetail(sel)+'</div></div><div style="display:none;margin:0 0 8px;padding:8px 10px;font-size:12.5px;line-height:1.6;color:#444">이달은 결정과 돈 흐름을 점검하기 좋고, 무리한 확장보다 정리가 낫습니다.</div>');
 }
 let _listLockT=null;
 function openList(){const l=document.getElementById('list');clearTimeout(_listLockT);
@@ -1425,7 +1425,7 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
 <div id="agenda"></div>
 <button id="todayPill" onclick="goToday()">‹ 오늘</button>
 
-<div id="monthFortune" style="display:none"><b>이달 운수</b><br>음력 10월(경자월): 금·수 기운이 강해 결정과 돈 흐름 점검에 좋습니다. 용신 목이 약해 확장은 줄이고 정리가 낫습니다.<br><br>음력 11월(신축월): 토·금 기운으로 실속을 챙기기 좋고, 건강과 일정 과로를 조심하세요.</div>
+<div id="monthFortune" style="display:none"><b>이달 운수</b></div>
 <script>
 /* ── Liquid Glass: 포인터를 따라오는 스펙큘러 림 하이라이트 ── */
 (function(){
