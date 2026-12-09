@@ -434,7 +434,7 @@ input[type=file]::file-selector-button{border:1px solid var(--field-bd);backgrou
 #drawer .birthfield{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:0;margin:0}
 #drawer .birthfield:first-child{flex:1.5}
 #drawer .birthfield span{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--ink3);padding-left:3px}
-#drawer .birthrow input{width:100%;min-width:0;height:47px;padding:0 9px;border-radius:15px;
+#drawer .birthrow input{width:100%;min-width:0;height:40px;padding:0 9px;border-radius:15px;
   border:1px solid var(--glass-border);color:var(--ink);font-family:inherit;font-size:14.5px;font-weight:650;
   background:linear-gradient(160deg,var(--glass-sheen),transparent 55%),var(--field);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(15,23,42,.05),0 5px 14px rgba(30,58,138,.08);
@@ -446,11 +446,11 @@ input[type=file]::file-selector-button{border:1px solid var(--field-bd);backgrou
 #drawer .birthrow input::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
 body.dark #drawer .birthrow input{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 14px rgba(0,0,0,.28)}
 body.dark #drawer .birthrow input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.7}
-#drawer .birthbtns{display:flex;flex-wrap:wrap;gap:8px}
-#drawer .birthbtns .birth-apply{flex:1 1 100%}
+#drawer .birthbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 8px}
+#drawer .birthbtns .birth-apply{flex:0 1 76%}
 #drawer .birthbtns button.on{outline:2px solid var(--accent-2);outline-offset:1px}
-#drawer .birthbtns button{flex:1;min-width:0;height:45px;padding:0 6px;border-radius:15px;
-  font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;
+#drawer .birthbtns button{flex:0 1 calc(50% - 3px);min-width:0;height:36px;padding:0 2px;border-radius:12px;
+  font-family:inherit;font-size:11px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;
   transition:transform .3s var(--spring),box-shadow .25s var(--ease),background .25s var(--ease)}
 #drawer .birthbtns button:active{transform:scale(.96)}
 #drawer .birth-apply{border:1px solid transparent;color:var(--on-accent);
@@ -462,6 +462,7 @@ body.dark #drawer .birthrow input::-webkit-calendar-picker-indicator{filter:inve
   -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
 body.dark #drawer .birth-restore{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 14px rgba(0,0,0,.28)}
 #birthInfo{font-size:12.5px;line-height:1.6;color:var(--ink3);margin-top:9px}
+#birthInfo:empty{display:none;margin:0}
 #birthInfo.default{white-space:nowrap;font-size:11.5px;letter-spacing:-.02em;color:var(--ink3)}
 #scrim2{position:fixed;inset:0;background:var(--scrim);z-index:34;display:none}
 #scrim2.open{display:block}
@@ -744,7 +745,7 @@ function updateBirthInfo(){const el=document.getElementById('birthInfo');if(!el)
  const mode=!b?'ceo':(b.preset==='wife'?'wife':'custom');
  const btns={ceo:'birthCeoBtn',wife:'birthWifeBtn',custom:'birthApplyBtn'};
  Object.keys(btns).forEach(k=>{const x=document.getElementById(btns[k]);if(x)x.classList.toggle('on',k===mode)});
- if(!bp){el.className='default';el.textContent='기본은 하대표님의 사주를 기준으로 표시됩니다.';return}
+ if(!bp){el.className='default';el.textContent='';return}
  el.className='';
  if(b&&b.preset==='wife'){el.innerHTML='사모님 사주 기준 · 신미생 음력 8월 17일 진시 (양력 1991-09-24)<br>일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.';return}
  el.innerHTML='일간 <b>'+bp.stem+'('+bp.elem+')</b> · 일주 '+bp.day+' · 음력월 '+bp.month+bp.hour+'<br>운수는 이 일간 기준 십신으로 계산합니다.'}
@@ -1342,7 +1343,7 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
 <h3>사주 맞춤 (양력 생년월일시)</h3>
 <div class="birthrow"><label class="birthfield"><span>생년월일</span><input type="date" id="birthDate" aria-label="양력 생년월일"></label><label class="birthfield"><span>태어난 시각</span><input type="time" id="birthTime" aria-label="태어난 시각"></label></div>
 <div class="birthbtns"><button class="birth-apply" id="birthApplyBtn" onclick="saveBirth()">위 정보로 변경</button><button class="birth-restore" id="birthCeoBtn" onclick="clearBirth()">대표님 사주기준으로 변경</button><button class="birth-restore" id="birthWifeBtn" onclick="applyWifeBirth()">사모님 사주기준으로 변경</button></div>
-<div id="birthInfo" class="default">기본은 하대표님의 사주를 기준으로 표시됩니다.</div>
+<div id="birthInfo" class="default"></div>
 <h3>날씨</h3>
 <label>매일의 날씨효과 <input type="checkbox" id="wxFxChk" checked onchange="setWeatherFx(this.checked)"></label>
 <div style="font-size:12px;color:#999">현재 위치 날씨로 배경이 바뀝니다. 위치를 허용하지 않으면 연희동 기준입니다.</div>
