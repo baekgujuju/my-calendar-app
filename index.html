@@ -1360,7 +1360,7 @@ async function ghSave(){const t=ghToken();if(!t){localStorage.removeItem('mycal-
   }
   setSync('☁️ 저장 실패(충돌 재시도 실패)');
  }finally{ghSaving=false}}
-function setupSync(){const t=prompt('GitHub 토큰을 붙여넣으세요 (이 기기에만 저장됩니다)');if(t){localStorage.setItem('gh-token',t.trim());ghLoad()}}
+function setupSync(){if(ghToken()){ghLoad();return}const t=prompt('GitHub 토큰을 붙여넣으세요 (이 기기에만 저장됩니다)');if(t){localStorage.setItem('gh-token',t.trim());ghLoad()}}
 const _persist=persist;persist=function(silent){const ok=_persist(silent);if(ok){try{localStorage.setItem('mycal-dirty','1')}catch(e){}clearTimeout(ghTimer);ghTimer=setTimeout(ghSave,800)}return ok};
 ghLoad();
 
@@ -1427,7 +1427,8 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
 <div id="birthInfo" class="default"></div>
 <h3>날씨</h3>
 <label>매일의 날씨효과 <input type="checkbox" id="wxFxChk" checked onchange="setWeatherFx(this.checked)"></label>
-<div style="font-size:12px;color:#999">현재 위치 날씨로 배경이 바뀝니다. 위치를 허용하지 않으면 연희동 기준입니다.</div>
+<label>날씨 위치 <select id="wxLocSel" onchange="setWeatherLoc(this.value)" style="max-width:150px"><option value="auto">자동 (현재 위치)</option><option value="namgajwa">남가좌동 (댁)</option><option value="yeonhui">연희동 (SFS)</option><option value="yucheon">대전 유천동</option><option value="busan">부산</option></select></label>
+<div style="font-size:12px;color:#999">위치를 골라두면 위치 동의를 묻지 않고 그곳 날씨로 배경이 바뀝니다. '자동'일 때만 현재 위치를 씁니다.</div>
 <h3>보기</h3><div class="seg"><button id="vMonth" class="on" onclick="setView(false)">월간</button><button id="vList" onclick="setView(true)">목록</button></div>
 <h3>이번달 기념일</h3><div id="anniList" style="font-size:13.5px;line-height:1.8"></div>
 <h3>데이터</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="exportJSON()">JSON 내보내기</button><label style="border:1px solid #ccc;border-radius:8px;padding:2px 8px;cursor:pointer">JSON 가져오기<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label><button onclick="exportICS()">ICS 내보내기</button></div>
@@ -1474,6 +1475,8 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
   var cv=document.getElementById('weatherFx'); if(!cv) return;
   var ctx=cv.getContext('2d'), W=0,H=0,DPR=1,parts=[],kind='',isDay=1,raf=0;
   var FALLBACK={lat:37.57,lon:126.92};
+  var WX_LOCS={auto:null,namgajwa:{lat:37.58,lon:126.93},yeonhui:{lat:37.57,lon:126.92},yucheon:{lat:36.31,lon:127.41},busan:{lat:35.18,lon:129.08}};
+  function savedLoc(){try{var v=localStorage.getItem('mycal-weather-loc')||'auto';return WX_LOCS[v]||null}catch(e){return null}}
   var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function enabled(){try{return localStorage.getItem('mycal-weather-fx')!=='off'}catch(e){return true}}
   function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
@@ -1605,6 +1608,8 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
   }
   function load(){
     if(!enabled()){stopFx();return;}
+    var fixed=savedLoc();
+    if(fixed){fetchWx(fixed.lat,fixed.lon);return;}
     /* 위치는 하루 한 번만 묻는다: 오늘 저장된 위치가 있으면 권한을 다시 묻지
        않고 그걸 쓰고, 오늘 거부한 기록이 있으면 연희동 기준으로 조용히 진행한다. */
     var cached=null;try{cached=JSON.parse(localStorage.getItem('mycal-weather-v2'))}catch(e){}
@@ -1618,12 +1623,14 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
         {timeout:6000,maximumAge:900000});
     }else fetchWx(FALLBACK.lat,FALLBACK.lon);
   }
+  window.setWeatherLoc=function(v){try{localStorage.setItem('mycal-weather-loc',v)}catch(e){}var L=WX_LOCS[v];if(L)fetchWx(L.lat,L.lon);else load();};
   window.setWeatherFx=function(on){
     try{localStorage.setItem('mycal-weather-fx',on?'on':'off')}catch(e){}
     var chk=document.getElementById('wxFxChk');if(chk)chk.checked=!!on;
     if(on)load();else stopFx();
   };
   var chk=document.getElementById('wxFxChk');if(chk)chk.checked=enabled();
+  var locSel=document.getElementById('wxLocSel');if(locSel){try{locSel.value=localStorage.getItem('mycal-weather-loc')||'auto'}catch(e){}}
   addEventListener('resize',resize);resize();
   if(enabled())load();else stopFx();
   setInterval(load,900000);
