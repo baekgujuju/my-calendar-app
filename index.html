@@ -1329,25 +1329,37 @@ function observeMonths(){const io=new IntersectionObserver(es=>{es.forEach(e=>{i
  clearTimeout(window.__pillT);window.__pillT=setTimeout(()=>pill.classList.remove('show'),700)}})},{root:document.getElementById('grid'),threshold:.55});
  document.querySelectorAll('.mblock').forEach(b=>io.observe(b))}
 
-const GH_REPO='baekgujuju/my-calendar';let ghSha=null,ghTimer=null;
+const GH_REPO='baekgujuju/my-calendar';let ghSha=null,ghTimer=null,ghSaving=false;
 function ghToken(){return localStorage.getItem('gh-token')||''}
 function setSync(txt){const b=document.getElementById('syncBtn');if(b)b.textContent=txt}
+function evKey(e){return (e.t||'')+'|'+(e.d||'')+'|'+(e.time||'')}
+function mergeEvents(remote,local){const m=new Map();(Array.isArray(remote)?remote:[]).forEach(e=>m.set(evKey(e),e));(Array.isArray(local)?local:[]).forEach(e=>m.set(evKey(e),e));return [...m.values()]}
+async function ghFetchRemote(){const t=ghToken();const r=await fetch('https://api.github.com/repos/'+GH_REPO+'/contents/events.json',{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});
+ if(r.status===401||r.status===403)throw {code:'token'};
+ if(!r.ok)throw {code:'http',status:r.status};const d=await r.json();ghSha=d.sha;
+ return JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))))}
 async function ghLoad(){const t=ghToken();if(!t)return;try{await window.__eventsReady}catch(e){}
  if(localStorage.getItem('mycal-dirty')){setSync('☁️ 미동기화 있음');ghSave();return}
- try{const r=await fetch('https://api.github.com/repos/'+GH_REPO+'/contents/events.json',{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});
- if(!r.ok)throw 0;const d=await r.json();ghSha=d.sha;
- const remote=JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
+ try{const remote=await ghFetchRemote();
  if(localStorage.getItem('mycal-dirty')){setSync('☁️ 미동기화 있음');return}
  events=Array.isArray(remote)?remote:[];stripFileData(events);
  persist(true);render();migrateAttachments();
- setSync('☁️ 연동됨')}catch(e){setSync('☁️ 연동 실패')}}
-async function ghSave(){const t=ghToken();if(!t){localStorage.removeItem('mycal-dirty');return}
- const body={message:'일정 수정',content:btoa(unescape(encodeURIComponent(JSON.stringify(events,null,1))))};
- if(ghSha)body.sha=ghSha;
- const r=await fetch('https://api.github.com/repos/'+GH_REPO+'/contents/events.json',{method:'PUT',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},body:JSON.stringify(body)});
- if(r.ok){const d=await r.json();ghSha=d.content.sha;localStorage.removeItem('mycal-dirty');setSync('☁️ 저장됨');localStorage.setItem('last-save',new Date().toLocaleString('ko-KR'))}
- else if(r.status===409){const keep=events;localStorage.removeItem('mycal-dirty');await ghLoad();events=keep;stripFileData(events);persist(true);try{localStorage.setItem('mycal-dirty','1')}catch(e){}render();ghSave()}
- else setSync('☁️ 저장 실패('+r.status+')')}
+ setSync('☁️ 연동됨')}catch(e){setSync(e&&e.code==='token'?'☁️ 토큰 만료/무효 — 새로 발급 필요':'☁️ 연동 실패')}}
+async function ghSave(){const t=ghToken();if(!t){localStorage.removeItem('mycal-dirty');setSync('☁️ 토큰 없음 — ☁️ 버튼을 눌러 등록');return}
+ if(ghSaving){clearTimeout(ghTimer);ghTimer=setTimeout(ghSave,800);return}
+ ghSaving=true;
+ try{
+  for(let attempt=0;attempt<2;attempt++){
+   if(!ghSha){try{const remote=await ghFetchRemote();events=mergeEvents(remote,events);stripFileData(events);persist(true);render()}catch(e){setSync(e&&e.code==='token'?'☁️ 토큰 만료/무효 — 새로 발급 필요':'☁️ 연동 실패');return}}
+   const body={message:'일정 수정',content:btoa(unescape(encodeURIComponent(JSON.stringify(events,null,1))))};
+   if(ghSha)body.sha=ghSha;
+   const r=await fetch('https://api.github.com/repos/'+GH_REPO+'/contents/events.json',{method:'PUT',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},body:JSON.stringify(body)});
+   if(r.ok){const d=await r.json();ghSha=d.content.sha;localStorage.removeItem('mycal-dirty');clearTimeout(ghTimer);setSync('☁️ 저장됨');localStorage.setItem('last-save',new Date().toLocaleString('ko-KR'));return}
+   if(r.status===409||r.status===422){try{const keep=events;const remote=await ghFetchRemote();events=mergeEvents(remote,keep);stripFileData(events);persist(true);render();continue}catch(e){setSync('☁️ 저장 실패('+r.status+')');return}}
+   setSync('☁️ 저장 실패('+r.status+')');return;
+  }
+  setSync('☁️ 저장 실패(충돌 재시도 실패)');
+ }finally{ghSaving=false}}
 function setupSync(){const t=prompt('GitHub 토큰을 붙여넣으세요 (이 기기에만 저장됩니다)');if(t){localStorage.setItem('gh-token',t.trim());ghLoad()}}
 const _persist=persist;persist=function(silent){const ok=_persist(silent);if(ok){try{localStorage.setItem('mycal-dirty','1')}catch(e){}clearTimeout(ghTimer);ghTimer=setTimeout(ghSave,800)}return ok};
 ghLoad();
@@ -1593,10 +1605,16 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
   }
   function load(){
     if(!enabled()){stopFx();return;}
+    /* 위치는 하루 한 번만 묻는다: 오늘 저장된 위치가 있으면 권한을 다시 묻지
+       않고 그걸 쓰고, 오늘 거부한 기록이 있으면 연희동 기준으로 조용히 진행한다. */
+    var cached=null;try{cached=JSON.parse(localStorage.getItem('mycal-weather-v2'))}catch(e){}
+    if(cached&&cached.date===today()&&cached.lat!=null&&cached.lon!=null){fetchWx(+cached.lat,+cached.lon);return;}
+    var denied='';try{denied=localStorage.getItem('mycal-loc-denied')||''}catch(e){}
+    if(denied===today()){fetchWx(FALLBACK.lat,FALLBACK.lon);return;}
     if(navigator.geolocation){
       navigator.geolocation.getCurrentPosition(
-        function(pos){fetchWx(+pos.coords.latitude.toFixed(2),+pos.coords.longitude.toFixed(2));},
-        function(){fetchWx(FALLBACK.lat,FALLBACK.lon);},
+        function(pos){try{localStorage.removeItem('mycal-loc-denied')}catch(e){}fetchWx(+pos.coords.latitude.toFixed(2),+pos.coords.longitude.toFixed(2));},
+        function(){try{localStorage.setItem('mycal-loc-denied',today())}catch(e){}fetchWx(FALLBACK.lat,FALLBACK.lon);},
         {timeout:6000,maximumAge:900000});
     }else fetchWx(FALLBACK.lat,FALLBACK.lon);
   }
