@@ -1428,7 +1428,7 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
 <h3>날씨</h3>
 <label>매일의 날씨효과 <input type="checkbox" id="wxFxChk" checked onchange="setWeatherFx(this.checked)"></label>
 <div style="font-size:12px;font-weight:800;color:#999;margin:10px 0 6px">날씨 위치</div>
-<div class="seg" id="wxLocSeg" style="flex-wrap:wrap"><button data-loc="auto" class="on" onclick="setWeatherLoc('auto')">자동</button><button data-loc="namgajwa" onclick="setWeatherLoc('namgajwa')">남가좌동</button><button data-loc="yeonhui" onclick="setWeatherLoc('yeonhui')">연희동</button><button data-loc="yucheon" onclick="setWeatherLoc('yucheon')">유천동</button><button data-loc="busan" onclick="setWeatherLoc('busan')">부산</button></div>
+<div class="seg" id="wxLocSeg" style="flex-wrap:wrap"><button data-loc="auto" class="on" onclick="setWeatherLoc('auto')">자동</button><button data-loc="seoul" onclick="setWeatherLoc('seoul')">서울</button><button data-loc="daejeon" onclick="setWeatherLoc('daejeon')">대전</button><button data-loc="busan" onclick="setWeatherLoc('busan')">부산</button></div>
 <div style="font-size:12px;color:#999">위치를 골라두면 위치 동의를 묻지 않고 그곳 날씨로 배경이 바뀝니다. '자동'일 때만 현재 위치를 씁니다.</div>
 <h3>보기</h3><div class="seg"><button id="vMonth" class="on" onclick="setView(false)">월간</button><button id="vList" onclick="setView(true)">목록</button></div>
 <h3>이번달 기념일</h3><div id="anniList" style="font-size:13.5px;line-height:1.8"></div>
@@ -1476,7 +1476,7 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
   var cv=document.getElementById('weatherFx'); if(!cv) return;
   var ctx=cv.getContext('2d'), W=0,H=0,DPR=1,parts=[],kind='',isDay=1,raf=0;
   var FALLBACK={lat:37.57,lon:126.92};
-  var WX_LOCS={auto:null,namgajwa:{lat:37.58,lon:126.93},yeonhui:{lat:37.57,lon:126.92},yucheon:{lat:36.31,lon:127.41},busan:{lat:35.18,lon:129.08}};
+  var WX_LOCS={auto:null,seoul:{lat:37.57,lon:126.98},daejeon:{lat:36.35,lon:127.38},busan:{lat:35.18,lon:129.08}};
   function savedLoc(){try{var v=localStorage.getItem('mycal-weather-loc')||'auto';return WX_LOCS[v]||null}catch(e){return null}}
   var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function enabled(){try{return localStorage.getItem('mycal-weather-fx')!=='off'}catch(e){return true}}
@@ -1631,7 +1631,7 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
     if(on)load();else stopFx();
   };
   var chk=document.getElementById('wxFxChk');if(chk)chk.checked=enabled();
-  var _lv='auto';try{_lv=localStorage.getItem('mycal-weather-loc')||'auto'}catch(e){}var _seg=document.getElementById('wxLocSeg');if(_seg){_seg.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-loc')===_lv)})}
+  var _lv='auto';try{_lv=localStorage.getItem('mycal-weather-loc')||'auto'}catch(e){}if(!WX_LOCS[_lv])_lv='auto';var _seg=document.getElementById('wxLocSeg');if(_seg){_seg.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-loc')===_lv)})}
   addEventListener('resize',resize);resize();
   if(enabled())load();else stopFx();
   setInterval(load,900000);
