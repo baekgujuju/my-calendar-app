@@ -1427,7 +1427,8 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
 <div id="birthInfo" class="default"></div>
 <h3>날씨</h3>
 <label>매일의 날씨효과 <input type="checkbox" id="wxFxChk" checked onchange="setWeatherFx(this.checked)"></label>
-<label>날씨 위치 <select id="wxLocSel" onchange="setWeatherLoc(this.value)" style="max-width:150px"><option value="auto">자동 (현재 위치)</option><option value="namgajwa">남가좌동 (댁)</option><option value="yeonhui">연희동 (SFS)</option><option value="yucheon">대전 유천동</option><option value="busan">부산</option></select></label>
+<div style="font-size:12px;font-weight:800;color:#999;margin:10px 0 6px">날씨 위치</div>
+<div class="seg" id="wxLocSeg" style="flex-wrap:wrap"><button data-loc="auto" class="on" onclick="setWeatherLoc('auto')">자동</button><button data-loc="namgajwa" onclick="setWeatherLoc('namgajwa')">남가좌동</button><button data-loc="yeonhui" onclick="setWeatherLoc('yeonhui')">연희동</button><button data-loc="yucheon" onclick="setWeatherLoc('yucheon')">유천동</button><button data-loc="busan" onclick="setWeatherLoc('busan')">부산</button></div>
 <div style="font-size:12px;color:#999">위치를 골라두면 위치 동의를 묻지 않고 그곳 날씨로 배경이 바뀝니다. '자동'일 때만 현재 위치를 씁니다.</div>
 <h3>보기</h3><div class="seg"><button id="vMonth" class="on" onclick="setView(false)">월간</button><button id="vList" onclick="setView(true)">목록</button></div>
 <h3>이번달 기념일</h3><div id="anniList" style="font-size:13.5px;line-height:1.8"></div>
@@ -1623,14 +1624,14 @@ render();migrateAttachments();requestAnimationFrame(()=>{const g=document.getEle
         {timeout:6000,maximumAge:900000});
     }else fetchWx(FALLBACK.lat,FALLBACK.lon);
   }
-  window.setWeatherLoc=function(v){try{localStorage.setItem('mycal-weather-loc',v)}catch(e){}var L=WX_LOCS[v];if(L)fetchWx(L.lat,L.lon);else load();};
+  window.setWeatherLoc=function(v){try{localStorage.setItem('mycal-weather-loc',v)}catch(e){}var seg=document.getElementById('wxLocSeg');if(seg){seg.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-loc')===v)})}var L=WX_LOCS[v];if(L)fetchWx(L.lat,L.lon);else load();};
   window.setWeatherFx=function(on){
     try{localStorage.setItem('mycal-weather-fx',on?'on':'off')}catch(e){}
     var chk=document.getElementById('wxFxChk');if(chk)chk.checked=!!on;
     if(on)load();else stopFx();
   };
   var chk=document.getElementById('wxFxChk');if(chk)chk.checked=enabled();
-  var locSel=document.getElementById('wxLocSel');if(locSel){try{locSel.value=localStorage.getItem('mycal-weather-loc')||'auto'}catch(e){}}
+  var _lv='auto';try{_lv=localStorage.getItem('mycal-weather-loc')||'auto'}catch(e){}var _seg=document.getElementById('wxLocSeg');if(_seg){_seg.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-loc')===_lv)})}
   addEventListener('resize',resize);resize();
   if(enabled())load();else stopFx();
   setInterval(load,900000);
